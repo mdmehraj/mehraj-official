@@ -4,7 +4,8 @@
 
 ## Live preview / repository
 - Repository: https://github.com/mdmehraj/mehraj-official
-- Development branch: `feature/firebase-store-foundation`
+- Primary branch: `main`
+- Latest improvement under review: [Pull Request #2](https://github.com/mdmehraj/mehraj-official/pull/2)
 - Main entry: `index.html`
 
 ## বর্তমান সুবিধা
