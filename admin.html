@@ -53,7 +53,7 @@ $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{awa
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.classList.toggle("active",x===b);x.classList.toggle("muted",x!==b)});["products","orders","settings"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="orders")loadOrders().catch(e=>msg("orderMsg",e.message));if(b.dataset.tab==="settings")api.getStoreSettings().then(s=>{ $("sname").value=s.name||"";$("swa").value=s.whatsapp||"";$("sphone").value=s.phone||"";$("semail").value=s.email||"";$("saddress").value=s.address||""}).catch(e=>msg("settingsMsg",e.message))}));
 try{
  const {watchAuth,adminLogin,adminLogout,listProducts,saveProduct,uploadProductImage,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings}=await import("./firebase-store.js");
- api={adminLogin,adminLogout,listProducts,saveProduct,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings};
+ api={adminLogin,adminLogout,listProducts,saveProduct,uploadProductImage,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings};
  show("login");hide("config");
  watchAuth(async user=>{if(user){hide("login");show("dashboard");$("who").textContent=user.email||user.uid;try{await loadProducts()}catch(e){msg("productMsg",e.message)}}else{hide("dashboard");show("login")}});
 }catch(e){show("config");msg("configMsg","Firebase config / SDK লোড হয়নি: "+(e.message||e))}
