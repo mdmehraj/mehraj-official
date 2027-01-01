@@ -7,8 +7,14 @@ service cloud.firestore {
         && request.auth.uid == "REPLACE_WITH_OWNER_AUTH_UID";
     }
 
+    function listedProductAllowsOrder(productId, price, quantity) {
+      let product = get(/databases/$(database)/documents/products/$(productId));
+      return product.data.active == true
+        && product.data.price == price
+        && product.data.stock >= quantity;
+    }
+
     function validOrderItem(item) {
-      let product = get(/databases/$(database)/documents/products/$(item.productId));
       return item is map
         && item.keys().hasOnly(["productId", "name", "price", "quantity"])
         && item.productId is string
@@ -22,9 +28,7 @@ service cloud.firestore {
         && item.quantity is int
         && item.quantity >= 1
         && item.quantity <= 99
-        && product.data.active == true
-        && product.data.price == item.price
-        && product.data.stock >= item.quantity;
+        && listedProductAllowsOrder(item.productId, item.price, item.quantity);
     }
     function validOrderItems(items) {
       return items is list
