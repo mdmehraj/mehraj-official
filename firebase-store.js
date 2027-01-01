@@ -86,20 +86,29 @@ export async function createOrder(order) {
   const customerName = String(order.customerName || "").trim();
   const customerPhone = String(order.customerPhone || "").trim();
   const customerAddress = String(order.customerAddress || "").trim();
-  const items = Array.isArray(order.items) ? order.items.slice(0, 5).map(item => ({
+  if (!Array.isArray(order.items) || order.items.length < 1 || order.items.length > 5) {
+    throw new Error("একটি অর্ডারে ১ থেকে ৫টি পণ্য রাখা যাবে।");
+  }
+  const items = order.items.map(item => ({
     productId: String(item.productId || ""),
-    name: String(item.name || "").slice(0, 120),
+    name: String(item.name || "").trim().slice(0, 120),
     price: Number(item.price),
     quantity: Number(item.quantity)
-  })) : [];
+  }));
   const total = Number(order.total);
   if (!customerName || customerName.length > 100) throw new Error("সঠিক নাম দিন।");
   if (!customerPhone || customerPhone.length > 30) throw new Error("সঠিক ফোন নম্বর দিন।");
   if (!customerAddress || customerAddress.length > 500) throw new Error("সঠিক ঠিকানা দিন।");
-  if (!items.length || items.some(i => !i.productId || !i.name || !Number.isFinite(i.price) || i.price < 0 || !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 99)) {
+  if (items.some(i => !i.productId || !i.name || !Number.isFinite(i.price) || i.price < 0 || !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 99)) {
     throw new Error("অর্ডারের পণ্যতথ্য সঠিক নয়।");
   }
-  if (!Number.isFinite(total) || total < 0) throw new Error("অর্ডারের মোট মূল্য সঠিক নয়।");
+  if (new Set(items.map(i => i.productId)).size !== items.length) {
+    throw new Error("একই পণ্য একাধিকবার যোগ করবেন না; পরিমাণ পরিবর্তন করুন।");
+  }
+  const calculatedTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  if (!Number.isFinite(total) || total < 0 || Math.abs(total - calculatedTotal) > 0.01) {
+    throw new Error("অর্ডারের মোট মূল্য পণ্যের হিসাবের সঙ্গে মিলছে না।");
+  }
   const ref = await addDoc(collection(db, "orders"), {
     customerName, customerPhone, customerAddress, items, total,
     status: "pending", createdAt: serverTimestamp()
