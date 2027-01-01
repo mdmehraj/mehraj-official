@@ -1,0 +1,12 @@
+# Local Firebase web configuration
+firebase-config.js
+
+# Local environment files
+.env
+.env.*
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
