@@ -20,7 +20,11 @@ service cloud.firestore {
         && item.price >= 0
         && item.quantity is int
         && item.quantity >= 1
-        && item.quantity <= 99;
+        && item.quantity <= 99
+        && exists(/databases/$(database)/documents/products/$(item.productId))
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.active == true
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.price == item.price
+        && get(/databases/$(database)/documents/products/$(item.productId)).data.stock >= item.quantity;
     }
 
     function validOrderItems(items) {
