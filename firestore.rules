@@ -32,10 +32,10 @@ service cloud.firestore {
         && items.size() >= 1
         && items.size() <= 5
         && validOrderItem(items[0])
-        && (items.size() < 2 || validOrderItem(items[1]))
-        && (items.size() < 3 || validOrderItem(items[2]))
-        && (items.size() < 4 || validOrderItem(items[3]))
-        && (items.size() < 5 || validOrderItem(items[4]));
+        && (items.size() < 2 || (validOrderItem(items[1]) && items[0].productId != items[1].productId))
+        && (items.size() < 3 || (validOrderItem(items[2]) && items[0].productId != items[2].productId && items[1].productId != items[2].productId))
+        && (items.size() < 4 || (validOrderItem(items[3]) && items[0].productId != items[3].productId && items[1].productId != items[3].productId && items[2].productId != items[3].productId))
+        && (items.size() < 5 || (validOrderItem(items[4]) && items[0].productId != items[4].productId && items[1].productId != items[4].productId && items[2].productId != items[4].productId && items[3].productId != items[4].productId));
     }
 
     function orderTotalMatches(data) {
