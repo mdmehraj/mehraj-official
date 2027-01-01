@@ -72,7 +72,7 @@ export async function createOrder(order) {
   const customerName = String(order.customerName || "").trim();
   const customerPhone = String(order.customerPhone || "").trim();
   const customerAddress = String(order.customerAddress || "").trim();
-  const items = Array.isArray(order.items) ? order.items.slice(0, 50).map(item => ({
+  const items = Array.isArray(order.items) ? order.items.slice(0, 5).map(item => ({
     productId: String(item.productId || ""),
     name: String(item.name || "").slice(0, 120),
     price: Number(item.price),
@@ -82,7 +82,7 @@ export async function createOrder(order) {
   if (!customerName || customerName.length > 100) throw new Error("সঠিক নাম দিন।");
   if (!customerPhone || customerPhone.length > 30) throw new Error("সঠিক ফোন নম্বর দিন।");
   if (!customerAddress || customerAddress.length > 500) throw new Error("সঠিক ঠিকানা দিন।");
-  if (!items.length || items.some(i => !i.name || !Number.isFinite(i.price) || i.price < 0 || !Number.isInteger(i.quantity) || i.quantity < 1)) {
+  if (!items.length || items.some(i => !i.productId || !i.name || !Number.isFinite(i.price) || i.price < 0 || !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 99)) {
     throw new Error("অর্ডারের পণ্যতথ্য সঠিক নয়।");
   }
   if (!Number.isFinite(total) || total < 0) throw new Error("অর্ডারের মোট মূল্য সঠিক নয়।");
