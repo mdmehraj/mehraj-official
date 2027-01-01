@@ -8,6 +8,7 @@ service cloud.firestore {
     }
 
     function validOrderItem(item) {
+      let product = get(/databases/$(database)/documents/products/$(item.productId));
       return item is map
         && item.keys().hasOnly(["productId", "name", "price", "quantity"])
         && item.productId is string
@@ -21,12 +22,10 @@ service cloud.firestore {
         && item.quantity is int
         && item.quantity >= 1
         && item.quantity <= 99
-        && exists(/databases/$(database)/documents/products/$(item.productId))
-        && get(/databases/$(database)/documents/products/$(item.productId)).data.active == true
-        && get(/databases/$(database)/documents/products/$(item.productId)).data.price == item.price
-        && get(/databases/$(database)/documents/products/$(item.productId)).data.stock >= item.quantity;
+        && product.data.active == true
+        && product.data.price == item.price
+        && product.data.stock >= item.quantity;
     }
-
     function validOrderItems(items) {
       return items is list
         && items.size() >= 1
