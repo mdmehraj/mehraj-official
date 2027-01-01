@@ -5,7 +5,7 @@
 </style></head><body>
 <header><div class="brand">🛍️ MEHRAJ OFFICIAL — Admin</div></header>
 <main>
-<section id="config" class="card"><h2>Firebase সংযোগ প্রয়োজন</h2><p>Admin dashboard চালাতে repository-র পাশে <b>firebase-config.js</b> ফাইল তৈরি করে Firebase Web App config বসাতে হবে। এই ফাইলটি GitHub-এ commit করবেন না।</p><p class="note">Firebase Console-এ Email/Password Authentication চালু করুন এবং Admin user তৈরি করুন। Firestore rules-এ ওই Admin UID বসিয়ে Publish না করলে ডেটা পরিবর্তন করা যাবে না।</p><a href="FIREBASE_SETUP_BN.md">বাংলা সেটআপ নির্দেশিকা</a></section>
+<section id="config" class="card"><h2>Firebase সংযোগ প্রয়োজন</h2><p id="configMsg" class="message"></p><p>Admin dashboard চালাতে repository-র পাশে <b>firebase-config.js</b> ফাইল তৈরি করে Firebase Web App config বসাতে হবে। এই ফাইলটি GitHub-এ commit করবেন না।</p><p class="note">Firebase Console-এ Email/Password Authentication চালু করুন এবং Admin user তৈরি করুন। Firestore rules-এ ওই Admin UID বসিয়ে Publish না করলে ডেটা পরিবর্তন করা যাবে না।</p><a href="FIREBASE_SETUP_BN.md">বাংলা সেটআপ নির্দেশিকা</a></section>
 <section id="login" class="card hidden"><h2>Admin Login</h2><div class="grid"><div class="field"><label>Admin Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div></div><button class="btn" id="loginBtn">Login</button><p id="loginMsg" class="message"></p></section>
 <section id="dashboard" class="hidden">
 <div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">Dashboard</h2><small id="who"></small></div><button class="btn muted" id="logoutBtn">Logout</button></div>
@@ -56,5 +56,5 @@ try{
  api={adminLogin,adminLogout,listProducts,saveProduct,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings};
  show("login");hide("config");
  watchAuth(async user=>{if(user){hide("login");show("dashboard");$("who").textContent=user.email||user.uid;try{await loadProducts()}catch(e){msg("productMsg",e.message)}}else{hide("dashboard");show("login")}});
-}catch(e){show("config");msg("config","Firebase config / SDK লোড হয়নি: "+(e.message||e))}
+}catch(e){show("config");msg("configMsg","Firebase config / SDK লোড হয়নি: "+(e.message||e))}
 </script></body></html>
