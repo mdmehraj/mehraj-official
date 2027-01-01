@@ -38,7 +38,7 @@ Public storefront শুধু active==true products query করে। Admin da
 - users/{uid}: কেবল ভবিষ্যতে প্রয়োজন হলে profile data
 
 ## ৬. গুরুত্বপূর্ণ নিরাপত্তা ও বাণিজ্যিক সীমাবদ্ধতা
-- Browser থেকে সরাসরি Firestore-এ customer order লেখা হচ্ছে। Rules basic field validation করে, কিন্তু browser-এ পাঠানো price/total-কে server-side product price দিয়ে পুনরায় যাচাই করে না; inventory atomically reserve/deduct-ও করে না। তাই payment নেওয়া, stock নিশ্চিত করা বা automatic fulfillment-এর আগে trusted Cloud Function/সার্ভার checkout যোগ করা আবশ্যক।
+- Browser থেকে সরাসরি Firestore-এ customer order লেখা হচ্ছে। Rules basic field validation করে এবং item list-এর প্রথম entry পরীক্ষা করে; সব item, browser-এ পাঠানো price/total server-side product price দিয়ে পুনরায় যাচাই করে না; inventory atomically reserve/deduct-ও করে না। তাই payment নেওয়া, stock নিশ্চিত করা বা automatic fulfillment-এর আগে trusted Cloud Function/সার্ভার checkout যোগ করা আবশ্যক।
 - Public order create endpoint spam-এর ঝুঁকিতে থাকতে পারে। Production-এ rate limiting/App Check এবং server-side validation দরকার।
 - Admin UID placeholder বদলানো ও rules Publish না করলে owner access কাজ করবে না।
 - Customer phone/address ব্যক্তিগত তথ্য; অর্ডার পূরণে প্রয়োজনীয় সময়ের বেশি রাখবেন না।
