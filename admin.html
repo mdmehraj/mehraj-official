@@ -16,7 +16,7 @@
 <div class="field"><label>ক্যাটাগরি</label><input id="pcat" required maxlength="60" placeholder="পোশাক"></div>
 <div class="field"><label>দাম</label><input id="pprice" type="number" min="0" step="1" required></div>
 <div class="field"><label>স্টক</label><input id="pstock" type="number" min="0" step="1" required></div>
-<div class="field"><label>ছবির URL (ঐচ্ছিক)</label><input id="pimage" type="url"></div>
+<div class="field"><label>পণ্যের ছবি (JPG/PNG/WebP, সর্বোচ্চ 5 MB)</label><input id="pimagefile" type="file" accept="image/jpeg,image/png,image/webp"><input id="pimage" type="url" placeholder="অথবা ছবির URL"></div>
 <div class="field"><label>ইমোজি (ঐচ্ছিক)</label><input id="pemoji" maxlength="8" value="🛍️"></div>
 <div class="field"><label>বর্ণনা</label><input id="pdesc" maxlength="250"></div>
 <div class="field"><label>সক্রিয় পণ্য?</label><select id="pactive"><option value="true">হ্যাঁ</option><option value="false">না</option></select></div>
@@ -43,7 +43,7 @@ function drawOrders(){
 async function loadOrders(){orders=await api.listOrders();drawOrders()}
 $("loginBtn").addEventListener("click",async()=>{msg("loginMsg","লগইন হচ্ছে...");try{await api.adminLogin($("email").value,$("password").value);$("password").value="";}catch(e){msg("loginMsg",e.message||"লগইন ব্যর্থ হয়েছে")}});
 $("logoutBtn").addEventListener("click",()=>api.adminLogout());
-$("productForm").addEventListener("submit",async e=>{e.preventDefault();try{const id=$("pid").value||undefined;await api.saveProduct({id,name:$("pname").value.trim(),category:$("pcat").value.trim(),price:Number($("pprice").value),stock:Number($("pstock").value),image:$("pimage").value.trim(),emoji:$("pemoji").value,description:$("pdesc").value.trim(),active:$("pactive").value==="true"});msg("productMsg","পণ্য সংরক্ষণ হয়েছে");resetProduct();await loadProducts()}catch(err){msg("productMsg",err.message||"সংরক্ষণ করা যায়নি")}});
+$("productForm").addEventListener("submit",async e=>{e.preventDefault();try{const id=$("pid").value||undefined;let image=$("pimage").value.trim();const file=$("pimagefile").files[0];if(file){msg("productMsg","ছবি আপলোড হচ্ছে...");image=await api.uploadProductImage(file)}await api.saveProduct({id,name:$("pname").value.trim(),category:$("pcat").value.trim(),price:Number($("pprice").value),stock:Number($("pstock").value),image,emoji:$("pemoji").value,description:$("pdesc").value.trim(),active:$("pactive").value==="true"});msg("productMsg","পণ্য সংরক্ষণ হয়েছে");resetProduct();await loadProducts()}catch(err){msg("productMsg",err.message||"সংরক্ষণ করা যায়নি")}});
 $("resetProduct").addEventListener("click",resetProduct);
 $("refreshProducts").addEventListener("click",()=>loadProducts().catch(e=>msg("productMsg",e.message)));
 $("refreshOrders").addEventListener("click",()=>loadOrders().catch(e=>msg("orderMsg",e.message)));
@@ -52,7 +52,7 @@ $("orderRows").addEventListener("change",async e=>{const s=e.target.closest("[da
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await api.saveStoreSettings({name:$("sname").value,whatsapp:$("swa").value,phone:$("sphone").value,email:$("semail").value,address:$("saddress").value});msg("settingsMsg","দোকানের তথ্য সংরক্ষণ হয়েছে")}catch(err){msg("settingsMsg",err.message)}});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.classList.toggle("active",x===b);x.classList.toggle("muted",x!==b)});["products","orders","settings"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="orders")loadOrders().catch(e=>msg("orderMsg",e.message));if(b.dataset.tab==="settings")api.getStoreSettings().then(s=>{ $("sname").value=s.name||"";$("swa").value=s.whatsapp||"";$("sphone").value=s.phone||"";$("semail").value=s.email||"";$("saddress").value=s.address||""}).catch(e=>msg("settingsMsg",e.message))}));
 try{
- const {watchAuth,adminLogin,adminLogout,listProducts,saveProduct,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings}=await import("./firebase-store.js");
+ const {watchAuth,adminLogin,adminLogout,listProducts,saveProduct,uploadProductImage,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings}=await import("./firebase-store.js");
  api={adminLogin,adminLogout,listProducts,saveProduct,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings};
  show("login");hide("config");
  watchAuth(async user=>{if(user){hide("login");show("dashboard");$("who").textContent=user.email||user.uid;try{await loadProducts()}catch(e){msg("productMsg",e.message)}}else{hide("dashboard");show("login")}});
