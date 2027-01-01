@@ -7,7 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDocs, getDoc, setDoc, addDoc,
-  updateDoc, deleteDoc, query, orderBy, serverTimestamp
+  updateDoc, deleteDoc, query, orderBy, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -32,8 +32,19 @@ function requireAdmin() {
   return user;
 }
 
-// Products are public-readable only after matching Firestore rules are deployed.
+// Public storefront: query only active products to match the Firestore read rule.
+export async function listPublicProducts() {
+  const snap = await getDocs(query(
+    collection(db, "products"),
+    where("active", "==", true),
+    orderBy("createdAt", "desc")
+  ));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }));
+}
+
+// Admin: authenticated owner can see all products, including inactive ones.
 export async function listProducts() {
+  requireAdmin();
   const snap = await getDocs(query(collection(db, "products"), orderBy("createdAt", "desc")));
   return snap.docs.map(item => ({ id: item.id, ...item.data() }));
 }
@@ -57,8 +68,26 @@ export async function removeProduct(id) {
 
 // Customer order creation can be enabled only after rules validate the allowed fields.
 export async function createOrder(order) {
+  const customerName = String(order.customerName || "").trim();
+  const customerPhone = String(order.customerPhone || "").trim();
+  const customerAddress = String(order.customerAddress || "").trim();
+  const items = Array.isArray(order.items) ? order.items.slice(0, 50).map(item => ({
+    productId: String(item.productId || ""),
+    name: String(item.name || "").slice(0, 120),
+    price: Number(item.price),
+    quantity: Number(item.quantity)
+  })) : [];
+  const total = Number(order.total);
+  if (!customerName || customerName.length > 100) throw new Error("সঠিক নাম দিন।");
+  if (!customerPhone || customerPhone.length > 30) throw new Error("সঠিক ফোন নম্বর দিন।");
+  if (!customerAddress || customerAddress.length > 500) throw new Error("সঠিক ঠিকানা দিন।");
+  if (!items.length || items.some(i => !i.name || !Number.isFinite(i.price) || i.price < 0 || !Number.isInteger(i.quantity) || i.quantity < 1)) {
+    throw new Error("অর্ডারের পণ্যতথ্য সঠিক নয়।");
+  }
+  if (!Number.isFinite(total) || total < 0) throw new Error("অর্ডারের মোট মূল্য সঠিক নয়।");
   const ref = await addDoc(collection(db, "orders"), {
-    ...order, status: "pending", createdAt: serverTimestamp()
+    customerName, customerPhone, customerAddress, items, total,
+    status: "pending", createdAt: serverTimestamp()
   });
   return ref.id;
 }
