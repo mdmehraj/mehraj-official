@@ -10,10 +10,12 @@ import {
   updateDoc, deleteDoc, query, orderBy, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
 
 // Keep admin identity in Firebase Authentication; never trust a client-side password.
 export function watchAuth(callback) {
@@ -61,6 +63,18 @@ export async function saveProduct(product) {
     ...payload, createdAt: serverTimestamp()
   });
   return ref.id;
+}
+export async function uploadProductImage(file) {
+  requireAdmin();
+  if (!file || !file.type || !file.type.startsWith("image/")) throw new Error("একটি image file নির্বাচন করুন।");
+  if (file.size > 5 * 1024 * 1024) throw new Error("ছবির আকার সর্বোচ্চ 5 MB হতে পারবে।");
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowed.includes(file.type)) throw new Error("শুধু JPG, PNG অথবা WebP ছবি গ্রহণযোগ্য।");
+  const safeName = String(file.name || "product-image").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
+  const path = `product-images/${auth.currentUser.uid}/${Date.now()}-${safeName}`;
+  const ref = storageRef(storage, path);
+  await uploadBytes(ref, file, { contentType: file.type });
+  return await getDownloadURL(ref);
 }
 export async function removeProduct(id) {
   requireAdmin();
