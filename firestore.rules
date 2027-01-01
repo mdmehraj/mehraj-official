@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid == "REPLACE_WITH_OWNER_AUTH_UID";
+    }
+
+    function listedProductAllowsOrder(productId, price, quantity) {
+      let product = get(/databases/$(database)/documents/products/$(productId));
+      return product.data.active == true
+        && product.data.price == price
+        && product.data.stock >= quantity;
+    }
+
+    function validOrderItem(item) {
+      return item is map
+        && item.keys().hasOnly(["productId", "name", "price", "quantity"])
+        && item.productId is string
+        && item.productId.size() > 0
+        && item.productId.size() <= 100
+        && item.name is string
+        && item.name.size() > 0
+        && item.name.size() <= 120
+        && item.price is number
+        && item.price >= 0
+        && item.quantity is int
+        && item.quantity >= 1
+        && item.quantity <= 99
+        && listedProductAllowsOrder(item.productId, item.price, item.quantity);
+    }
+    function validOrderItems(items) {
+      return items is list
+        && items.size() >= 1
+        && items.size() <= 5
+        && validOrderItem(items[0])
+        && (items.size() < 2 || (validOrderItem(items[1]) && items[0].productId != items[1].productId))
+        && (items.size() < 3 || (validOrderItem(items[2]) && items[0].productId != items[2].productId && items[1].productId != items[2].productId))
+        && (items.size() < 4 || (validOrderItem(items[3]) && items[0].productId != items[3].productId && items[1].productId != items[3].productId && items[2].productId != items[3].productId))
+        && (items.size() < 5 || (validOrderItem(items[4]) && items[0].productId != items[4].productId && items[1].productId != items[4].productId && items[2].productId != items[4].productId && items[3].productId != items[4].productId));
+    }
+
+    function orderTotalMatches(data) {
+      let items = data.items;
+      let calculated = items[0].price * items[0].quantity
+        + (items.size() > 1 ? items[1].price * items[1].quantity : 0)
+        + (items.size() > 2 ? items[2].price * items[2].quantity : 0)
+        + (items.size() > 3 ? items[3].price * items[3].quantity : 0)
+        + (items.size() > 4 ? items[4].price * items[4].quantity : 0);
+      return data.total == calculated;
+    }
+
+    function validOrder() {
+      return request.resource.data.keys().hasOnly([
+          "customerName", "customerPhone", "customerAddress",
+          "items", "total", "status", "createdAt"
+        ])
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 0
+        && request.resource.data.customerName.size() <= 100
+        && request.resource.data.customerPhone is string
+        && request.resource.data.customerPhone.size() > 0
+        && request.resource.data.customerPhone.size() <= 30
+        && request.resource.data.customerAddress is string
+        && request.resource.data.customerAddress.size() > 0
+        && request.resource.data.customerAddress.size() <= 500
+        && validOrderItems(request.resource.data.items)
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && orderTotalMatches(request.resource.data)
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    match /products/{productId} {
+      allow read: if resource.data.active == true || isOwner();
+      allow create, update, delete: if isOwner();
+    }
+
+    match /orders/{orderId} {
+      allow create: if validOrder();
+      allow read, update, delete: if isOwner();
+    }
+
+    match /settings/{settingId} {
+      allow read: if settingId == "store";
+      allow write: if isOwner();
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner() || (request.auth != null && request.auth.uid == userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firebase-debug.log",
+      "firestore.rules",
+      "storage.rules",
+      ".firebaserc",
+      ".git/**",
+      ".github/**",
+      "node_modules/**"
+    ]
+  }
+}
