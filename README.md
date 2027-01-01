@@ -12,14 +12,14 @@
 - পণ্য ক্যাটাগরি, সার্চ ও দাম অনুযায়ী সাজানো
 - Demo cart ও wishlist
 - WhatsApp order message তৈরি
-- Demo admin panel থেকে পণ্য ও দোকানের যোগাযোগের তথ্য সম্পাদনা
+- Firebase Admin dashboard থেকে পণ্য ও দোকানের যোগাযোগের তথ্য সম্পাদনা
 - JSON backup ও restore
 
 ## গুরুত্বপূর্ণ সীমাবদ্ধতা
-- এখনো Firebase database-এর সঙ্গে সংযুক্ত নয়।
+- Firebase সংযোগের client code যোগ করা হয়েছে; live use-এর জন্য Console setup ও test বাকি।
 - Browser localStorage কেবল ওই browser/device-এ থাকে; অন্য ডিভাইসে sync হয় না।
-- Admin panel-এর demo password client-side code-এ আছে। এটি নিরাপদ login নয় এবং production-এ ব্যবহার করা যাবে না।
-- WhatsApp order message পাঠাতে গ্রাহককে WhatsApp-এ নিজে send করতে হয়; এটি server-side order record নয়।
+- Admin panel Firebase Authentication ব্যবহার করে; Firebase config ও owner UID setup ছাড়া login/write কাজ করবে না।
+- Checkout Firestore order তৈরি করে এবং WhatsApp message খুলতে পারে; WhatsApp-এ গ্রাহককে নিজে send করতে হয়। Server-side price/stock validation এখনো নেই।
 - Sample products ও দাম ডেমো কনটেন্ট; বিক্রির আগে যাচাই/পরিবর্তন করুন।
 
 ## Firebase কাজের অবস্থা
@@ -43,3 +43,17 @@ Production চালুর আগে `SECURITY.md` এবং Firestore rules প
 - Admin can add/edit/delete products, view orders, update order status, and edit store contact settings after Firebase is configured and rules are deployed.
 - This dashboard uses `firebase-store.js`; it is not usable until the local `firebase-config.js` is created, Email/Password Authentication is enabled, and the owner UID placeholder in Firestore rules is replaced and published.
 - The public storefront `index.html` is still the localStorage demo and is not yet reading/writing Firebase products or creating Firestore orders. Do not treat it as a production checkout.
+
+## Firebase-connected storefront and admin
+- `index.html` attempts to load active products and public shop settings from Firestore; checkout creates a Firestore order and then opens WhatsApp when a store number is configured.
+- `admin.html` uses Firebase Authentication and provides product CRUD, order status management, and store settings.
+- `firebase-store.js` contains the shared Firebase Auth/Firestore client functions.
+- `firestore.rules` is a starting ruleset. Replace the owner UID placeholder and publish it in the Firebase Console before testing admin writes.
+- Setup steps and important production limitations are documented in `FIREBASE_SETUP_BN.md`.
+
+## Not production-ready until
+1. The owner creates local `firebase-config.js` from the example; do not commit it.
+2. Email/Password Auth is enabled and the owner account is created.
+3. The real owner UID is placed in Firestore rules and rules are published.
+4. Storefront and Admin are tested on HTTPS/localhost against the intended Firebase project.
+5. A trusted server/Cloud Function validates prices and stock, and abuse protection is added before accepting real payments/orders.
