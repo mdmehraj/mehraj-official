@@ -12,7 +12,6 @@
       "firebase-debug.log",
       "firestore.rules",
       "storage.rules",
-      "firebase-config.js",
       ".firebaserc",
       ".git/**",
       ".github/**",
