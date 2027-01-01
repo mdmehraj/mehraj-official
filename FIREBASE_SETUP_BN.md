@@ -1,38 +1,45 @@
-# MEHRAJ OFFICIAL — Firebase সেটআপ
+# MEHRAJ OFFICIAL — Firebase সেটআপ (বাংলা)
 
-এই Branch-এ Firebase সংযোগের প্রস্তুতি রাখা হয়েছে। Firebase Web App-এর আসল config না পাওয়া পর্যন্ত ওয়েবসাইটে live database চালু করা হয়নি।
+এই Branch-এ Firebase-এর client data layer এবং প্রাথমিক Firestore rules প্রস্তুত। Firebase Console-এর Web App config এবং Admin UID না পাওয়া পর্যন্ত live database production-এ চালু করা হয়নি।
 
 ## ১. Firebase Web App config সংগ্রহ
-
 1. https://console.firebase.google.com/project/mehraj-official/settings/general খুলুন।
-2. নিচে **Your apps** অংশে Web App (</>) তৈরি/নির্বাচন করুন।
-3. **SDK setup and configuration** থেকে **Config** নির্বাচন করুন।
-4. `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId` কপি করুন।
-5. এই মানগুলো `firebase-config.example.js`-এর নির্দেশনা অনুযায়ী `firebase-config.js`-এ বসাতে হবে।
+2. Your apps অংশে Web App তৈরি/নির্বাচন করুন।
+3. SDK setup and configuration থেকে Config নির্বাচন করুন।
+4. apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId কপি করুন।
+5. firebase-config.example.js কপি করে firebase-config.js নামে স্থানীয় ফাইল বানিয়ে মানগুলো বসান। firebase-config.js Git-এ commit করবেন না।
 
-Firebase Web config browser-এ ব্যবহারের জন্য; কিন্তু Service Account private key, private key JSON, password বা OTP কখনো শেয়ার করবেন না।
+Firebase Web config browser-এ ব্যবহারের জন্য। Service Account private key, private key JSON, password বা OTP কখনো repository/chat-এ দেবেন না।
 
-## ২. Authentication
+## ২. Authentication চালু ও Admin UID সংগ্রহ
+1. Firebase Console > Authentication > Get started খুলুন।
+2. Sign-in method-এ Email/Password চালু করুন।
+3. Users থেকে নিজের Admin user তৈরি করুন।
+4. ওই user-এর UID কপি করুন। Admin email/password কাউকে দেবেন না।
 
-Firebase Console > Authentication > Get started থেকে Email/Password sign-in চালু করতে হবে। Admin access শুধু যাচাইকৃত owner UID দিয়ে সীমাবদ্ধ করা হবে। Client-side password দিয়ে admin panel নিরাপদ হয় না।
+## ৩. Firestore rules-এ Owner UID বসানো
+1. firestore.rules ফাইলে REPLACE_WITH_OWNER_AUTH_UID খুঁজুন।
+2. নিজের Firebase Authentication UID দিয়ে placeholder বদলান।
+3. Firebase Console > Firestore Database > Rules-এ সম্পূর্ণ rules বসিয়ে Publish করুন।
 
-## ৩. Firestore নিরাপত্তা
+UID বসানো ও rules Publish করার আগে Admin write কাজ করবে না। Placeholder অবস্থায় কোনো সাধারণ user-কে owner access দেওয়া হয় না। Customer order create করতে পারবে; customer অন্যের order পড়তে/পরিবর্তন করতে পারবে না। Admin UID ছাড়া product/settings/order management বন্ধ থাকবে।
 
-এই Branch-এর `firestore.rules` ডিফল্টভাবে সব read/write বন্ধ রাখে। Auth ও owner UID যাচাই করে collection-specific rules তৈরি না করা পর্যন্ত এটি ইচ্ছাকৃতভাবে বন্ধ থাকবে।
+## ৪. ডেটা কাঠামো
+- products/{productId} — name, category, price, stock, image, active
+- orders/{orderId} — customerName, customerPhone, customerAddress, items, total, status, createdAt
+- settings/store — দোকানের public contact information
+- users/{uid} — প্রয়োজনীয় user profile/role তথ্য
 
-আগে দেওয়া `request.auth != null`-ভিত্তিক নিয়মটি production-এর জন্য যথেষ্ট নয়, কারণ যেকোনো authenticated user সব document পড়তে/লিখতে পারত।
+Customer phone/address ব্যক্তিগত তথ্য। শুধু অর্ডার পূরণের জন্য প্রয়োজনীয় তথ্য রাখুন এবং অপ্রয়োজনীয়ভাবে শেয়ার করবেন না।
 
-## ৪. প্রস্তাবিত ডেটা কাঠামো
+## ৫. Repository-তে যোগ করা ফাইল
+- firebase-config.example.js — Web App config template
+- firebase-store.js — Firebase Auth এবং Firestore helper functions
+- firestore.rules — owner-scoped security rules
+- FIREBASE_SETUP_BN.md — এই নির্দেশিকা
 
-- `products/{productId}` — পণ্যের নাম, category, price, stock, image URL, active status
-- `orders/{orderId}` — customer, items, total, status, createdAt
-- `settings/store` — দোকানের public contact information
-- `users/{uid}` — কেবল প্রয়োজনীয় user profile/role তথ্য
-
-Customer phone/address শুধু প্রয়োজন অনুযায়ী সংরক্ষণ করতে হবে এবং access rules দিয়ে সীমাবদ্ধ রাখতে হবে।
-
-## বর্তমান অবস্থা
-
-- Existing `index.html` এখনো browser localStorage-ভিত্তিক demo।
-- Firebase config ও Authentication সেটআপ না হওয়া পর্যন্ত কোনো real order বা customer data Firestore-এ লেখা হবে না।
-- এই কাজটি আলাদা `feature/firebase-store-foundation` Branch-এ হচ্ছে; `main` Branch অপরিবর্তিত।
+## বর্তমান সীমাবদ্ধতা
+- বর্তমান index.html এখনো localStorage-ভিত্তিক demo storefront; এটি নিজে থেকে Firebase data layer ব্যবহার করছে না।
+- Firebase config এবং owner UID ছাড়া live integration নিরাপদভাবে শেষ করা সম্ভব নয়।
+- Admin panel-এর পুরোনো demo password production login নয়। Firebase Authentication UI-তে যুক্ত না করা পর্যন্ত বাস্তব Admin login হয়েছে বলা যাবে না।
+- Firebase rules publish, authentication enable এবং বাস্তব browser test এখনও বাকি।
