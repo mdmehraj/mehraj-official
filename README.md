@@ -1,6 +1,6 @@
 # MEHRAJ OFFICIAL
 
-বাংলা ভাষাভিত্তিক অনলাইন শপের প্রাথমিক ওয়েবসাইট। বর্তমানে এটি একটি static front-end demo; পণ্য, wishlist ও shop settings ব্রাউজারের `localStorage`-এ থাকে।
+বাংলা ভাষাভিত্তিক MEHRAJ OFFICIAL অনলাইন শপ। Storefront-এর demo fallback এবং Firebase-connected catalogue/order integration—দুই ব্যবস্থাই রাখা হয়েছে; Firebase config ও security rules সম্পূর্ণ না হলে live checkout চালু হবে না।
 
 ## Live preview / repository
 - Repository: https://github.com/mdmehraj/mehraj-official
@@ -17,9 +17,9 @@
 
 ## গুরুত্বপূর্ণ সীমাবদ্ধতা
 - Firebase সংযোগের client code যোগ করা হয়েছে; live use-এর জন্য Console setup ও test বাকি।
-- Browser localStorage কেবল ওই browser/device-এ থাকে; অন্য ডিভাইসে sync হয় না।
+- Firebase সংযোগ ব্যর্থ হলে storefront demo fallback দেখায়; fallback data অন্য ডিভাইসে sync হয় না।
 - Admin panel Firebase Authentication ব্যবহার করে; Firebase config ও owner UID setup ছাড়া login/write কাজ করবে না।
-- Checkout Firestore order তৈরি করে এবং WhatsApp message খুলতে পারে; WhatsApp-এ গ্রাহককে নিজে send করতে হয়। Server-side price/stock validation এখনো নেই।
+- Firebase সংযোগ ও rules ঠিক থাকলে checkout pending Firestore order তৈরি করে; WhatsApp message আলাদাভাবে খুলতে পারে। এটি payment নয়।
 - Sample products ও দাম ডেমো কনটেন্ট; বিক্রির আগে যাচাই/পরিবর্তন করুন।
 
 ## Firebase কাজের অবস্থা
@@ -42,7 +42,7 @@ Production চালুর আগে `SECURITY.md` এবং Firestore rules প
 - The storefront Admin link opens `admin.html`.
 - Admin can add/edit/delete products, view orders, update order status, and edit store contact settings after Firebase is configured and rules are deployed.
 - This dashboard uses `firebase-store.js`; it is not usable until the local `firebase-config.js` is created, Email/Password Authentication is enabled, and the owner UID placeholder in Firestore rules is replaced and published.
-- The public storefront `index.html` is still the localStorage demo and is not yet reading/writing Firebase products or creating Firestore orders. Do not treat it as a production checkout.
+- The public storefront `index.html` attempts to read active products/settings from Firebase and submit pending orders. It falls back to demo mode if Firebase config/connection is unavailable; do not treat fallback mode as a production checkout.
 
 ## Firebase-connected storefront and admin
 - `index.html` loads active products and public shop settings from Firestore; checkout submits a pending order and can open WhatsApp when configured.
