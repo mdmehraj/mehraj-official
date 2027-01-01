@@ -67,7 +67,7 @@ for (const [file, required] of [
       fileFailed = true;
     }
   }
-  if (/allow\\s+(read|write|create|update|delete)\\s*:\\s*if\\s+true\\b/.test(source)) {
+  if (/allow\s+(read|write|create|update|delete)\s*:\s*if\s+true\b/.test(source)) {
     console.error(`FAIL: ${file}: unconditional public allow rule detected`);
     failed = true;
     fileFailed = true;
