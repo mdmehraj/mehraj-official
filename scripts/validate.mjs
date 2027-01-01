@@ -42,9 +42,6 @@ try {
   console.error(`FAIL: firebase.json: ${error.message}`);
   failed = true;
 }
-if (failed) process.exit(1);
-console.log("Static checks passed. Firebase Rules and live integration still need emulator/console testing.");
-
 for (const [file, required] of [
   ["firestore.rules", [
     "function isOwner()",
@@ -77,3 +74,6 @@ for (const [file, required] of [
   }
   if (!fileFailed) console.log(`PASS: ${file} security guardrails`);
 }
+
+if (failed) process.exit(1);
+console.log("All static checks passed. Firebase Rules and live integration still need emulator/console testing.");
