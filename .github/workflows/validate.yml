@@ -1,0 +1,18 @@
+name: Validate storefront
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - feature/firebase-store-foundation
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax and Firebase config JSON
+        run: node scripts/validate.mjs
