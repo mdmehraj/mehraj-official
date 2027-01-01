@@ -25,8 +25,9 @@
 ## Firebase কাজের অবস্থা
 Firebase সংযোগের প্রস্তুতির ফাইল যোগ করা হয়েছে:
 - `firebase-config.example.js` — Web App config template
-- `firestore.rules` — deny-by-default নিরাপদ প্রাথমিক rules
-- `FIREBASE_SETUP_BN.md` — বাংলা সেটআপ নির্দেশিকা
+- `firebase-store.js` — Firebase Authentication ও Firestore data helper functions
+- `firestore.rules` — owner UID-ভিত্তিক access rules; deploy-এর আগে placeholder বদলাতে হবে
+- `FIREBASE_SETUP_BN.md` — বাংলা সেটআপ ও rules deploy নির্দেশিকা
 
 Firebase config, Authentication এবং owner UID যাচাই সম্পন্ন না হওয়া পর্যন্ত Firestore-এ live customer/order data রাখা হবে না। Firebase সেটআপের ধাপ `FIREBASE_SETUP_BN.md`-এ দেখুন।
 
