@@ -39,9 +39,9 @@ Rules public visitor-কে active product ও settings/store পড়তে দ�
 
 ## ৬. নিরাপত্তা ও production সীমাবদ্ধতা
 - Firestore rules item-এর product existence, active flag, price, available stock, quantity, এবং মোট হিসাব পরীক্ষা করে। এক অর্ডারে সর্বোচ্চ 5টি distinct item রাখা হয়েছে।
-- এটি stock reserve/deduct করে না। একই সময়ে একাধিক অর্ডার এলে oversell হতে পারে; duplicate product IDs একাধিক item row-তে পাঠানোও client-side guard bypass করতে পারে। Real sales/payment-এর আগে trusted Cloud Function/সার্ভার checkout-এ unique item validation, price calculation এবং transaction-এ stock reserve/deduct যোগ করতে হবে।
+- Firestore rules প্রতিটি order item-এর product ID, active flag, listed price, stock limit, unique product ID এবং মোট হিসাব যাচাই করে। তবে এটি stock reserve/deduct করে না; একই সময়ে একাধিক অর্ডার এলে oversell হতে পারে। Real sales/payment-এর আগে trusted Cloud Function/সার্ভার checkout-এ transaction দিয়ে stock reserve/deduct যোগ করতে হবে।
 - Public order creation-এ spam/abuse ঠেকাতে Firebase App Check, rate limiting এবং server-side validation যোগ করুন।
-- Product image Storage path owner UID-তে সীমাবদ্ধ; public image read enabled, কারণ storefront-এ ছবি দেখাতে হয়।
+- Product image Storage path owner UID-তে সীমাবদ্ধ; public image read enabled, কারণ storefront-এ ছবি দেখাতে হয়। Client upload-এ সর্বোচ্চ 5 MB; Storage rules-এ 5 MB-এর কম ফাইল অনুমোদিত।
 - Customer phone/address ব্যক্তিগত তথ্য। Privacy notice দেখুন; অপ্রয়োজনীয়ভাবে তথ্য সংরক্ষণ/শেয়ার করবেন না।
 - Demo sample data বাস্তব inventory বা confirmed price নয়।
 
