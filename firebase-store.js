@@ -36,10 +36,11 @@ function requireAdmin() {
 export async function listPublicProducts() {
   const snap = await getDocs(query(
     collection(db, "products"),
-    where("active", "==", true),
-    orderBy("createdAt", "desc")
+    where("active", "==", true)
   ));
-  return snap.docs.map(item => ({ id: item.id, ...item.data() }));
+  return snap.docs
+    .map(item => ({ id: item.id, ...item.data() }))
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
 
 // Admin: authenticated owner can see all products, including inactive ones.
