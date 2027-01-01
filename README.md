@@ -36,3 +36,10 @@ Firebase config বসালে `firebase-config.js` নামে ফাইল �
 
 ## নিরাপত্তা
 Production চালুর আগে `SECURITY.md` এবং Firestore rules পর্যালোচনা করুন। কোনো Service Account private key, password বা OTP repository-তে যোগ করবেন না।
+
+## Firebase Admin dashboard
+- Open `admin.html` for the Firebase Authentication-protected admin dashboard.
+- The storefront Admin link opens `admin.html`.
+- Admin can add/edit/delete products, view orders, update order status, and edit store contact settings after Firebase is configured and rules are deployed.
+- This dashboard uses `firebase-store.js`; it is not usable until the local `firebase-config.js` is created, Email/Password Authentication is enabled, and the owner UID placeholder in Firestore rules is replaced and published.
+- The public storefront `index.html` is still the localStorage demo and is not yet reading/writing Firebase products or creating Firestore orders. Do not treat it as a production checkout.
