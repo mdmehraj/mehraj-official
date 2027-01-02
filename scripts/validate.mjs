@@ -186,7 +186,7 @@ if (!failed) console.log("PASS: owner guard, transactional stock, and HTTPS imag
 const exportSource = readFileSync("admin.html", "utf8");
 for (const fragment of [
   "function csvCell(value)",
-  'text[0]==="="',
+  'trimStart()[0]',
   'link.download="mehraj-official-orders-"',
   'link.download="mehraj-official-inventory-"',
   'const csv="\\uFEFF"',
