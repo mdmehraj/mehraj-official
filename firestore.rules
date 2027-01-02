@@ -102,6 +102,7 @@ service cloud.firestore {
         && request.resource.data.status in ["pending", "confirmed", "processing", "shipped", "completed", "cancelled"]
         && request.resource.data.updatedAt == request.time
         && (request.resource.data.stockDeducted == resource.data.stockDeducted
+          || (resource.data.status == "pending" && request.resource.data.status == "cancelled" && request.resource.data.stockDeducted == false)
           || (resource.data.status == "pending" && request.resource.data.status == "confirmed" && request.resource.data.stockDeducted == true)
           || (resource.data.stockDeducted == true && resource.data.status in ["confirmed", "processing"] && request.resource.data.status == "cancelled" && request.resource.data.stockDeducted == false));
     }
