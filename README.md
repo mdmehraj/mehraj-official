@@ -42,7 +42,7 @@ Production চালুর আগে `SECURITY.md` এবং Firestore rules প
 - Open `admin.html` for the Firebase Authentication-protected admin dashboard.
 - The storefront Admin link opens `admin.html`.
 - Admin can add/edit/delete products, view orders, update order status, and edit store contact settings after Firebase is configured and rules are deployed.
-- This dashboard uses `firebase-store.js`; it is not usable until the local `firebase-config.js` is created, Email/Password Authentication is enabled, and the owner UID placeholder in Firestore rules is replaced and published.
+- This dashboard uses `firebase-store.js`; it is not usable until the local `firebase-config.js` is created, Email/Password Authentication is enabled, and the owner UID in Firestore and Storage rules is verified and both rulesets are published.
 - The public storefront `index.html` attempts to read active products/settings from Firebase and submit pending orders. It falls back to demo mode if Firebase config/connection is unavailable; do not treat fallback mode as a production checkout.
 
 ## Firebase-connected storefront and admin
@@ -57,6 +57,6 @@ Production চালুর আগে `SECURITY.md` এবং Firestore rules প
 2. Email/Password Auth is enabled and the owner account is created.
 3. The real owner UID is placed in Firestore rules and rules are published.
 4. Storefront and Admin are tested on HTTPS/localhost against the intended Firebase project.
-5. A trusted server/Cloud Function validates prices and stock, and abuse protection is added before accepting real payments/orders.
+5. A Firebase App Check is registered/enforced, and trusted server/Cloud Function validates prices and stock before real payments/orders.
 
 Customer pages: `privacy.html` and `terms.html`. Deployment guide: `FIREBASE_SETUP_BN.md`.

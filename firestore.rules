@@ -4,7 +4,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner() {
       return request.auth != null
-        && request.auth.uid == "REPLACE_WITH_OWNER_AUTH_UID";
+        && request.auth.uid == "2IPQ3nrCXwa8kso4lTmSK47pduK2";
     }
 
     function listedProductAllowsOrder(productId, name, price, quantity) {
@@ -71,27 +71,63 @@ service cloud.firestore {
         && request.resource.data.total >= 0
         && orderTotalMatches(request.resource.data)
         && request.resource.data.status == "pending"
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt == request.time;
+    }
+
+    function validProduct(data) {
+      return data.keys().hasOnly(["name", "category", "price", "stock", "image", "emoji", "description", "active", "createdAt", "updatedAt"])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 60
+        && data.price is int && data.price >= 0
+        && data.stock is int && data.stock >= 0
+        && data.image is string && data.image.size() <= 2048
+        && (data.image == "" || data.image.matches("https://.*"))
+        && data.emoji is string && data.emoji.size() <= 8
+        && data.description is string && data.description.size() <= 250
+        && data.active is bool;
     }
 
     match /products/{productId} {
       allow read: if resource.data.active == true || isOwner();
-      allow create, update, delete: if isOwner();
+      allow create: if isOwner() && validProduct(request.resource.data);
+      allow update: if isOwner() && validProduct(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner();
     }
 
     match /orders/{orderId} {
       allow create: if validOrder();
-      allow read, update, delete: if isOwner();
+      allow read, delete: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "stockDeducted", "updatedAt"])
+        && request.resource.data.status in ["pending", "confirmed", "processing", "shipped", "completed", "cancelled"]
+        && request.resource.data.updatedAt == request.time
+        && ((resource.data.status == "pending" && request.resource.data.status in ["confirmed", "cancelled"])
+          || (resource.data.status == "confirmed" && request.resource.data.status in ["processing", "cancelled"])
+          || (resource.data.status == "processing" && request.resource.data.status in ["shipped", "cancelled"])
+          || (resource.data.status == "shipped" && request.resource.data.status == "completed"))
+        && (request.resource.data.stockDeducted == resource.data.stockDeducted
+          || (resource.data.status == "pending" && request.resource.data.status == "cancelled" && request.resource.data.stockDeducted == false)
+          || (resource.data.status == "pending" && request.resource.data.status == "confirmed" && request.resource.data.stockDeducted == true)
+          || (resource.data.stockDeducted == true && resource.data.status in ["confirmed", "processing"] && request.resource.data.status == "cancelled" && request.resource.data.stockDeducted == false));
+    }
+
+    function validStoreSettings(data) {
+      return data.keys().hasOnly(["name", "whatsapp", "phone", "email", "address", "updatedAt"])
+        && data.name is string && data.name.size() <= 120
+        && data.whatsapp is string && data.whatsapp.size() <= 120
+        && data.phone is string && data.phone.size() <= 120
+        && data.email is string && data.email.size() <= 120
+        && data.address is string && data.address.size() <= 250
+        && data.updatedAt == request.time;
     }
 
     match /settings/{settingId} {
       allow read: if settingId == "store";
-      allow write: if isOwner();
+      allow create, update: if isOwner() && settingId == "store" && validStoreSettings(request.resource.data);
+      allow delete: if isOwner() && settingId == "store";
     }
 
-    match /users/{userId} {
-      allow read, write: if isOwner() || (request.auth != null && request.auth.uid == userId);
-    }
 
     match /{document=**} {
       allow read, write: if false;

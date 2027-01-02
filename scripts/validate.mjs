@@ -87,15 +87,16 @@ if (!failed) console.log("PASS: Firebase config template contains placeholders o
 for (const [file, required] of [
   ["firestore.rules", [
     "function isOwner()",
-    "REPLACE_WITH_OWNER_AUTH_UID",
+    'request.auth.uid == "2IPQ3nrCXwa8kso4lTmSK47pduK2"',
     "function validOrderItems(items)",
     "product.data.name == name",
     "function orderTotalMatches(data)",
     'request.resource.data.status == "pending"',
+    "request.resource.data.createdAt == request.time",
     "allow read, write: if false"
   ]],
   ["storage.rules", [
-    "REPLACE_WITH_OWNER_AUTH_UID",
+    'request.auth.uid == "2IPQ3nrCXwa8kso4lTmSK47pduK2"',
     "request.resource.size < 5 * 1024 * 1024",
     "image/(jpeg|png|webp)",
     "allow read, write: if false"
@@ -117,6 +118,41 @@ for (const [file, required] of [
   }
   if (!fileFailed) console.log(`PASS: ${file} security guardrails`);
 }
+
+
+const firestoreSource = readFileSync("firestore.rules", "utf8");
+if (/match \/users\/\{userId\}/.test(firestoreSource)) {
+  console.error("FAIL: firestore.rules: unused /users access must remain denied until a profile schema is defined");
+  failed = true;
+} else console.log("PASS: unused user profile collection remains denied");
+const storeSource = readFileSync("firebase-store.js", "utf8");
+if (!storeSource.includes("browserSessionPersistence") || !storeSource.includes("setPersistence(auth, browserSessionPersistence)")) {
+  console.error("FAIL: Admin authentication must use browser session persistence");
+  failed = true;
+} else console.log("PASS: Admin session persistence");
+
+
+const configSource = readFileSync("firebase-config.example.js", "utf8");
+if (!configSource.includes("YOUR_RECAPTCHA_V3_SITE_KEY")) {
+  console.error("FAIL: Firebase config template must document the optional App Check site key");
+  failed = true;
+} else console.log("PASS: optional App Check config placeholder");
+const productRuleSource = readFileSync("firestore.rules", "utf8");
+for (const fragment of ["function validProduct(data)", "data.price is int", "data.stock is int", "data.active is bool"]) {
+  if (!productRuleSource.includes(fragment)) {
+    console.error("FAIL: Firestore product validation missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: Firestore product field validation");
+const appSource = readFileSync("firebase-store.js", "utf8");
+for (const fragment of ["user.uid !== OWNER_UID", "runTransaction(db", "order.stockDeducted !== true", "order.stockDeducted === true", "parsed.protocol !== \"https:\""]) {
+  if (!appSource.includes(fragment)) {
+    console.error("FAIL: application security guard missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: owner guard, transactional stock, and HTTPS image URL checks");
 
 if (failed) process.exit(1);
 console.log("All static checks passed. Firebase Rules and live integration still need emulator/console testing.");

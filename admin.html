@@ -2,6 +2,17 @@
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#125b48"><title>Admin | MEHRAJ OFFICIAL</title>
 <style>
 :root{--g:#126b53;--ink:#182638;--mut:#667487;--line:#e3e9ed;--bg:#f4f7f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Bengali",sans-serif}header{background:#fff;border-bottom:1px solid var(--line);padding:15px}main{width:min(1050px,94%);margin:25px auto}.brand{font-size:21px;font-weight:900;color:var(--g)}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.btn{border:0;border-radius:9px;background:var(--g);color:white;padding:10px 15px;font-weight:700;cursor:pointer}.muted{background:#eef2f3;color:var(--ink)}.danger{background:#a83232}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}.note{background:#fff5d8;padding:12px;border-radius:9px;font-size:13px;line-height:1.6}.status{padding:5px 9px;border-radius:20px;background:#edf5f0;font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}input,textarea,select{max-width:100%}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab.active{background:#103d32;color:white}.message{margin:12px 0;color:var(--g);font-size:13px}@media(max-width:650px){.grid{grid-template-columns:1fr}.tablewrap{overflow:auto}table{min-width:650px}}
+
+/* Dashboard visual refinement */
+:root{--g:#08765b;--ink:#172b26;--mut:#687a74;--line:#e1eae5;--bg:#f4f8f5}
+body{background:radial-gradient(circle at 90% 0,#e0f1e8 0,transparent 28%),var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;box-shadow:0 5px 24px rgba(14,56,42,.06);padding:16px 0}
+main{padding-bottom:45px}.brand{letter-spacing:-.5px}.card{border-color:var(--line);border-radius:17px;box-shadow:0 10px 32px rgba(15,59,43,.055);padding:20px}
+.btn{transition:transform .16s ease,box-shadow .16s ease}.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(8,118,91,.16)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #a4d8bd;outline-offset:1px;border-color:#76b99a}
+table th{color:#52665d;background:#f7faf8;font-weight:800}td,th{padding:12px}.status{font-weight:700}
+.tabs{padding:3px}.tab{border-radius:10px}.note{border:1px solid #f0dfad}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style></head><body>
 <header><div class="brand">🛍️ MEHRAJ OFFICIAL — Admin</div></header>
 <main>
@@ -38,7 +49,12 @@ function drawProducts(){
 }
 async function loadProducts(){products=await api.listProducts();drawProducts()}
 function drawOrders(){
- $("orderRows").innerHTML=orders.map(o=>'<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customerName)+'<br>'+esc(o.customerPhone)+'<br>'+esc(o.customerAddress)+'</td><td>'+esc((o.items||[]).map(i=>(i.name||i.productName||"পণ্য")+" × "+(i.quantity||i.qty||1)).join(", "))+'</td><td>'+esc(o.total)+'</td><td><span class="status">'+esc(o.status)+'</span></td><td><select data-status="'+esc(o.id)+'">'+["pending","confirmed","processing","shipped","completed","cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+' value="'+s+'">'+s+'</option>').join("")+'</select></td></tr>').join("")||'<tr><td colspan="6">কোনো অর্ডার নেই।</td></tr>';
+ const next={pending:["confirmed","cancelled"],confirmed:["processing","cancelled"],processing:["shipped","cancelled"],shipped:["completed"],completed:[],cancelled:[]};
+ const labels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত হচ্ছে",shipped:"পাঠানো হয়েছে",completed:"সম্পন্ন",cancelled:"বাতিল"};
+ $("orderRows").innerHTML=orders.map(o=>{
+  const current=o.status||"pending", options=[current,...(next[current]||[])];
+  return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customerName)+'<br>'+esc(o.customerPhone)+'<br>'+esc(o.customerAddress)+'</td><td>'+esc((o.items||[]).map(i=>(i.name||i.productName||"পণ্য")+" × "+(i.quantity||i.qty||1)).join(", "))+'</td><td>'+esc(o.total)+'</td><td><span class="status">'+esc(labels[current]||current)+'</span></td><td><select data-status="'+esc(o.id)+'">'+options.map(s=>'<option '+(current===s?"selected":"")+' value="'+s+'">'+(labels[s]||s)+'</option>').join("")+'</select></td></tr>';
+ }).join("")||'<tr><td colspan="6">কোনো অর্ডার নেই।</td></tr>';
 }
 async function loadOrders(){orders=await api.listOrders();drawOrders()}
 $("loginBtn").addEventListener("click",async()=>{msg("loginMsg","লগইন হচ্ছে...");try{await api.adminLogin($("email").value,$("password").value);$("password").value="";}catch(e){msg("loginMsg",e.message||"লগইন ব্যর্থ হয়েছে")}});
@@ -48,7 +64,7 @@ $("resetProduct").addEventListener("click",resetProduct);
 $("refreshProducts").addEventListener("click",()=>loadProducts().catch(e=>msg("productMsg",e.message)));
 $("refreshOrders").addEventListener("click",()=>loadOrders().catch(e=>msg("orderMsg",e.message)));
 $("productRows").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(!p)return;$("pid").value=p.id;$("pname").value=p.name||"";$("pcat").value=p.category||"";$("pprice").value=p.price??0;$("pstock").value=p.stock??0;$("pimage").value=p.image||"";$("pemoji").value=p.emoji||"🛍️";$("pdesc").value=p.description||"";$("pactive").value=String(p.active!==false);$("productTitle").textContent="পণ্য সম্পাদনা";window.scrollTo({top:0,behavior:"smooth"})}if(del&&confirm("এই পণ্যটি মুছবেন?")){try{await api.removeProduct(del.dataset.delete);await loadProducts()}catch(err){msg("productMsg",err.message)}}});
-$("orderRows").addEventListener("change",async e=>{const s=e.target.closest("[data-status]");if(!s)return;try{await api.setOrderStatus(s.dataset.status,s.value);msg("orderMsg","অর্ডারের অবস্থা আপডেট হয়েছে");await loadOrders()}catch(err){msg("orderMsg",err.message)}});
+$("orderRows").addEventListener("change",async e=>{const s=e.target.closest("[data-status]");if(!s)return;try{await api.setOrderStatus(s.dataset.status,s.value);msg("orderMsg","অর্ডারের অবস্থা আপডেট হয়েছে");await loadOrders()}catch(err){msg("orderMsg",err.message);await loadOrders().catch(()=>{})}});
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await api.saveStoreSettings({name:$("sname").value,whatsapp:$("swa").value,phone:$("sphone").value,email:$("semail").value,address:$("saddress").value});msg("settingsMsg","দোকানের তথ্য সংরক্ষণ হয়েছে")}catch(err){msg("settingsMsg",err.message)}});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.classList.toggle("active",x===b);x.classList.toggle("muted",x!==b)});["products","orders","settings"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="orders")loadOrders().catch(e=>msg("orderMsg",e.message));if(b.dataset.tab==="settings")api.getStoreSettings().then(s=>{ $("sname").value=s.name||"";$("swa").value=s.whatsapp||"";$("sphone").value=s.phone||"";$("semail").value=s.email||"";$("saddress").value=s.address||""}).catch(e=>msg("settingsMsg",e.message))}));
 try{
