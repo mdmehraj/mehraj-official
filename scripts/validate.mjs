@@ -120,6 +120,35 @@ for (const [file, required] of [
 }
 
 
+const branchRules = readFileSync("firestore.rules", "utf8");
+for (const fragment of ["function validBranch(data)", "match /branches/{branchId}", "allow read: if resource.data.active == true || isOwner()", "allow delete: if isOwner()"]) {
+  if (!branchRules.includes(fragment)) {
+    console.error("FAIL: branch security rule missing: " + fragment);
+    failed = true;
+  }
+}
+const branchStore = readFileSync("firebase-store.js", "utf8");
+for (const fragment of ["export async function listBranches()", "export async function listAdminBranches()", "export async function saveBranch(branch)", "export async function removeBranch(id)"]) {
+  if (!branchStore.includes(fragment)) {
+    console.error("FAIL: branch data layer missing: " + fragment);
+    failed = true;
+  }
+}
+const adminHtml = readFileSync("admin.html", "utf8");
+for (const fragment of ['data-tab="branches"', 'id="branchForm"', 'id="branchRows"', "listAdminBranches", "saveBranch"]) {
+  if (!adminHtml.includes(fragment)) {
+    console.error("FAIL: admin branch management missing: " + fragment);
+    failed = true;
+  }
+}
+const storefrontHtml = readFileSync("index.html", "utf8");
+for (const fragment of ['id="branches"', 'id="branchCards"', "store.listBranches()"]) {
+  if (!storefrontHtml.includes(fragment)) {
+    console.error("FAIL: public branch directory missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: branch directory, admin management, and owner-only rules");
 const firestoreSource = readFileSync("firestore.rules", "utf8");
 if (/match \/users\/\{userId\}/.test(firestoreSource)) {
   console.error("FAIL: firestore.rules: unused /users access must remain denied until a profile schema is defined");
