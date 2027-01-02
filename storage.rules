@@ -4,7 +4,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     function isOwner() {
       return request.auth != null
-        && request.auth.uid == "REPLACE_WITH_OWNER_AUTH_UID";
+        && request.auth.uid == "2IPQ3nrCXwa8kso4lTmSK47pduK2";
     }
 
     match /product-images/{userId}/{fileName} {
