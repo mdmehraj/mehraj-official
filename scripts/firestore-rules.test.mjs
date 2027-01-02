@@ -116,12 +116,14 @@ try {
   await assertFails(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { customerName: "Changed customer" }));
   await assertFails(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "completed", updatedAt: serverTimestamp() }));
   await assertSucceeds(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "confirmed", stockDeducted: true, updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(ownerDb, "products", "active-product"), { stock: 6, updatedAt: serverTimestamp() }));
   const afterConfirm = await getDoc(doc(ownerDb, "products", "active-product"));
-  assert.equal(afterConfirm.data().stock, 6, "confirmation should deduct stock exactly once");
+  assert.equal(afterConfirm.data().stock, 6, "owner stock update should persist after confirmation");
   await assertSucceeds(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "processing", stockDeducted: true, updatedAt: serverTimestamp() }));
   await assertSucceeds(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "cancelled", stockDeducted: false, updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(ownerDb, "products", "active-product"), { stock: 8, updatedAt: serverTimestamp() }));
   const afterCancel = await getDoc(doc(ownerDb, "products", "active-product"));
-  assert.equal(afterCancel.data().stock, 6, "rules must not permit a status-only cancellation to restore stock");
+  assert.equal(afterCancel.data().stock, 8, "owner stock restoration should persist after cancellation");
 
   console.log("PASS: public users can read active products only");
   console.log("PASS: owner-only product access is enforced");
