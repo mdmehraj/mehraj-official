@@ -191,9 +191,8 @@ export async function setOrderStatus(id, status) {
   });
 }
 export async function listBranches() {
-  const snap = await getDocs(collection(db, "branches"));
+  const snap = await getDocs(query(collection(db, "branches"), where("active", "==", true)));
   return snap.docs.map(item => ({ id: item.id, ...item.data() }))
-    .filter(branch => branch.active === true)
     .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
 }
 export async function listAdminBranches() {
