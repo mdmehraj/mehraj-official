@@ -58,7 +58,9 @@ function drawProducts(){
  const query=($("productSearch")?.value||"").trim().toLocaleLowerCase();
  const filtered=products.filter(p=>String(p.name||"").toLocaleLowerCase().includes(query)||String(p.category||"").toLocaleLowerCase().includes(query));
  $("productCount").textContent=query?filtered.length+" / "+products.length+"টি পণ্য পাওয়া গেছে": "মোট "+products.length+"টি পণ্য";
- $("productRows").innerHTML=filtered.map(p=>'<tr><td>'+esc(p.name)+'<br><small>'+esc(p.category||"")+'</small></td><td>'+esc(p.price)+'</td><td>'+esc(p.stock??0)+'</td><td>'+(p.active===false?"বন্ধ":"সক্রিয়")+'</td><td><div class="row"><button class="btn muted" data-edit="'+esc(p.id)+'">Edit</button><buttfunction drawOverview(){
+ $("productRows").innerHTML=filtered.map(p=>'<tr><td>'+esc(p.name)+'<br><small>'+esc(p.category||"")+'</small></td><td>'+esc(p.price)+'</td><td>'+esc(p.stock??0)+'</td><td>'+(p.active===false?"বন্ধ":"সক্রিয়")+'</td><td><div class="row"><button class="btn muted" data-edit="'+esc(p.id)+'">Edit</button><button class="btn danger" data-delete="'+esc(p.id)+'">Delete</button></div></td></tr>').join("")||'<tr><td colspan="5">'+(query?"কোনো মিল পাওয়া যায়নি।":"এখনো পণ্য যোগ করা হয়নি।")+'</td></tr>';
+}
+function drawOverview(){
  $("statProducts").textContent=products.length;
  $("statOrders").textContent=orders.length;
  $("statPending").textContent=orders.filter(o=>(o.status||"pending")==="pending").length;
@@ -68,10 +70,7 @@ function drawProducts(){
  $("statLowStock").textContent=low.length+"টি সতর্কতা";
  $("lowStockList").textContent=low.length?low.map(p=>String(p.name)+" ("+Math.max(0,Number(p.stock)||0)+" বাকি)").join(" · "):"কম স্টকের পণ্য নেই।";
 }
-Pending").textContent=orders.filter(o=>(o.status||"pending")==="pending").length;
- const sales=orders.filter(o=>o.status==="completed").reduce((sum,o)=>sum+(Number.isSafeInteger(Number(o.total))?Number(o.total):0),0);
- $("statSales").textContent=sales.toLocaleString("en-US")+" QAR";
-}
+async function loadProducts(){products=await api.listProducts();drawProducts();drawOverview()}
 function drawOrders(){
  const q=($("orderSearch")?.value||"").trim().toLocaleLowerCase(),status=$("orderStatusFilter")?.value||"";
  const filtered=orders.filter(o=>(!status||(o.status||"pending")===status)&&[o.id,o.customerName,o.customerPhone].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
