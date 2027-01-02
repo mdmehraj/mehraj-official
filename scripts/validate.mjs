@@ -183,5 +183,21 @@ for (const fragment of ["user.uid !== OWNER_UID", "runTransaction(db", "order.st
 }
 if (!failed) console.log("PASS: owner guard, transactional stock, and HTTPS image URL checks");
 
+const exportSource = readFileSync("admin.html", "utf8");
+for (const fragment of [
+  "function csvCell(value)",
+  'text[0]==="="',
+  'link.download="mehraj-official-orders-"',
+  'link.download="mehraj-official-inventory-"',
+  'const csv="\\uFEFF"',
+  '.join("\\r\\n")'
+]) {
+  if (!exportSource.includes(fragment)) {
+    console.error("FAIL: Admin CSV export safety/format check missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: CSV exports include UTF-8 BOM, CRLF rows, and formula-injection protection");
+
 if (failed) process.exit(1);
 console.log("All static checks passed. Firebase Rules and live integration still need emulator/console testing.");
