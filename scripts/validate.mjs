@@ -73,7 +73,7 @@ for (const placeholder of ["YOUR_FIREBASE_WEB_API_KEY", "YOUR_PROJECT_ID", "YOUR
     failed = true;
   }
 }
-if (!/storageBucket: ["']YOUR_PROJECT_ID\\.firebasestorage\\.app["']/.test(configTemplate)) {
+if (!configTemplate.includes('storageBucket: "YOUR_PROJECT_ID.firebasestorage.app"')) {
   console.error("FAIL: firebase-config.example.js storageBucket must use the Firebase Storage bucket placeholder");
   failed = true;
 } else {
