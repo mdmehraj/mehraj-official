@@ -122,6 +122,27 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function validBranch(data) {
+      return data.keys().hasOnly(["name", "address", "phone", "whatsapp", "hours", "active", "createdAt", "updatedAt"])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.address is string && data.address.size() > 0 && data.address.size() <= 250
+        && data.phone is string && data.phone.size() <= 30
+        && data.whatsapp is string && data.whatsapp.size() <= 30
+        && data.hours is string && data.hours.size() <= 100
+        && data.active is bool;
+    }
+
+    match /branches/{branchId} {
+      allow read: if resource.data.active == true || isOwner();
+      allow create: if isOwner() && validBranch(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner() && validBranch(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
     match /settings/{settingId} {
       allow read: if settingId == "store";
       allow create, update: if isOwner() && settingId == "store" && validStoreSettings(request.resource.data);
