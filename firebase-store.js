@@ -140,8 +140,8 @@ export async function setOrderStatus(id, status) {
     const previous = order.status || "pending";
     if (previous === status) return;
     const items = Array.isArray(order.items) ? order.items : [];
-    const deduct = status === "confirmed" && previous !== "confirmed";
-    const restore = status === "cancelled" && previous === "confirmed";
+    const deduct = status === "confirmed" && order.stockDeducted !== true;
+    const restore = status === "cancelled" && order.stockDeducted === true;
     if (deduct || restore) {
       const refs = items.map(item => doc(db, "products", String(item.productId)));
       const snapshots = [];
@@ -155,7 +155,7 @@ export async function setOrderStatus(id, status) {
         transaction.update(refs[i], { stock: deduct ? stock - quantity : stock + quantity, updatedAt: serverTimestamp() });
       }
     }
-    transaction.update(orderRef, { status, updatedAt: serverTimestamp() });
+    transaction.update(orderRef, { status, stockDeducted: deduct ? true : restore ? false : order.stockDeducted === true, updatedAt: serverTimestamp() });
   });
 }
 export async function getStoreSettings() {
