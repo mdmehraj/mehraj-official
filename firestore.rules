@@ -81,6 +81,7 @@ service cloud.firestore {
         && data.price is int && data.price >= 0
         && data.stock is int && data.stock >= 0
         && data.image is string && data.image.size() <= 2048
+        && (data.image == "" || data.image.matches("https://.*"))
         && data.emoji is string && data.emoji.size() <= 8
         && data.description is string && data.description.size() <= 250
         && data.active is bool;
@@ -111,9 +112,20 @@ service cloud.firestore {
           || (resource.data.stockDeducted == true && resource.data.status in ["confirmed", "processing"] && request.resource.data.status == "cancelled" && request.resource.data.stockDeducted == false));
     }
 
+    function validStoreSettings(data) {
+      return data.keys().hasOnly(["name", "whatsapp", "phone", "email", "address", "updatedAt"])
+        && data.name is string && data.name.size() <= 120
+        && data.whatsapp is string && data.whatsapp.size() <= 120
+        && data.phone is string && data.phone.size() <= 120
+        && data.email is string && data.email.size() <= 120
+        && data.address is string && data.address.size() <= 250
+        && data.updatedAt == request.time;
+    }
+
     match /settings/{settingId} {
       allow read: if settingId == "store";
-      allow write: if isOwner();
+      allow create, update: if isOwner() && settingId == "store" && validStoreSettings(request.resource.data);
+      allow delete: if isOwner() && settingId == "store";
     }
 
 
