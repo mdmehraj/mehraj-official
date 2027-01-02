@@ -87,7 +87,7 @@ if (!failed) console.log("PASS: Firebase config template contains placeholders o
 for (const [file, required] of [
   ["firestore.rules", [
     "function isOwner()",
-    "REPLACE_WITH_OWNER_AUTH_UID",
+    'request.auth.uid == "2IPQ3nrCXwa8kso4lTmSK47pduK2"',
     "function validOrderItems(items)",
     "product.data.name == name",
     "function orderTotalMatches(data)",
@@ -95,7 +95,7 @@ for (const [file, required] of [
     "allow read, write: if false"
   ]],
   ["storage.rules", [
-    "REPLACE_WITH_OWNER_AUTH_UID",
+    'request.auth.uid == "2IPQ3nrCXwa8kso4lTmSK47pduK2"',
     "request.resource.size < 5 * 1024 * 1024",
     "image/(jpeg|png|webp)",
     "allow read, write: if false"
