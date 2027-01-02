@@ -18,7 +18,7 @@ Firebase Web config browser app-এ ব্যবহারের জন্য; �
 4. Storage > Get started দিয়ে Firebase Storage bucket তৈরি করুন।
 
 ## ৩. Firestore ও Storage rules
-1. GitHub branch `config/set-owner-admin-uid` থেকে `firestore.rules` ও `storage.rules` খুলুন।
+1. GitHub-এর `main` branch থেকে `firestore.rules` ও `storage.rules` খুলুন।
 2. Firebase Console-এর Firestore Database > Rules-এ `firestore.rules`-এর বর্তমান সম্পূর্ণ content paste করে Publish করুন।
 3. Storage > Rules-এ `storage.rules`-এর বর্তমান সম্পূর্ণ content paste করে Publish করুন।
 4. Authentication > Users-এ Admin UID-টি মিলিয়ে নিন। UID ভুল হলে Rules Publish করবেন না।
@@ -31,7 +31,7 @@ Rules public visitor-কে active product ও settings/store পড়তে দ�
 - index.html: active product ও public shop settings Firestore থেকে পড়ে; checkout order create করার চেষ্টা করে।
 - admin.html: Firebase Email/Password login, product create/edit/delete, order status, shop settings এবং JPG/PNG/WebP product image upload (সর্বোচ্চ 5 MB)।
 - Local file হিসেবে file:// থেকে নয়; localhost বা HTTPS hosting-এ চালান।
-- GitHub Pages deploy করতে Settings > Pages-এ main/root নির্বাচন করতে হয়। এই feature branch merge না হওয়া পর্যন্ত main-এর live site বদলাবে না।
+- GitHub Pages deploy করতে Settings > Pages-এ main/root নির্বাচন করতে হয়। `main` branch-এর বর্তমান কোডই deploy হবে।
 - Firebase Hosting ব্যবহার করলে Firebase CLI দিয়ে project initialize করে `firebase deploy` চালাতে হবে; আগে config ও UID বসান এবং rules deploy করুন।
 
 ## ৫. Data collections
