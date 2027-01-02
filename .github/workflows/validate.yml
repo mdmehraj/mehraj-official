@@ -19,3 +19,5 @@ jobs:
         run: npm install --no-save firebase@11.10.0 @firebase/rules-unit-testing@4 firebase-tools
       - name: Test Firestore rules in the emulator
         run: npx firebase-tools emulators:exec --only firestore --project demo-mehraj-official "node scripts/firestore-rules.test.mjs"
+      - name: Test Storage rules in the emulator
+        run: npx firebase-tools emulators:exec --only storage --project demo-mehraj-official "node scripts/storage-rules.test.mjs"
