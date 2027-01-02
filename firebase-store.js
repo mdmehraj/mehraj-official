@@ -62,14 +62,27 @@ export async function listProducts() {
 export async function saveProduct(product) {
   requireAdmin();
   const { id, ...data } = product;
-  const payload = { ...data, updatedAt: serverTimestamp() };
+  const name = String(data.name || "").trim();
+  const category = String(data.category || "").trim();
+  const price = Number(data.price);
+  const stock = Number(data.stock);
+  const image = String(data.image || "").trim();
+  const emoji = String(data.emoji || "🛍️");
+  const description = String(data.description || "").trim();
+  if (!name || name.length > 120 || !category || category.length > 60) throw new Error("পণ্যের নাম ও ক্যাটাগরি সঠিকভাবে দিন।");
+  if (!Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(stock) || stock < 0) throw new Error("দাম ও স্টক শূন্য বা তার বেশি পূর্ণসংখ্যা হতে হবে।");
+  if (image) {
+    let parsed;
+    try { parsed = new URL(image); } catch { throw new Error("ছবির URL সঠিক নয়।"); }
+    if (parsed.protocol !== "https:") throw new Error("ছবির URL অবশ্যই HTTPS হতে হবে।");
+  }
+  if (emoji.length > 8 || description.length > 250) throw new Error("ইমোজি বা বর্ণনা নির্ধারিত সীমা ছাড়িয়েছে।");
+  const payload = { name, category, price, stock, image, emoji, description, active: data.active === true, updatedAt: serverTimestamp() };
   if (id) {
     await updateDoc(doc(db, "products", String(id)), payload);
     return id;
   }
-  const ref = await addDoc(collection(db, "products"), {
-    ...payload, createdAt: serverTimestamp()
-  });
+  const ref = await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() });
   return ref.id;
 }
 export async function uploadProductImage(file) {
