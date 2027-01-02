@@ -133,12 +133,21 @@ export async function setOrderStatus(id, status) {
   const allowed = ["pending", "confirmed", "processing", "shipped", "completed", "cancelled"];
   if (!allowed.includes(status)) throw new Error("অবৈধ order status");
   const orderRef = doc(db, "orders", String(id));
+  const transitions = {
+    pending: ["confirmed", "cancelled"],
+    confirmed: ["processing", "cancelled"],
+    processing: ["shipped", "cancelled"],
+    shipped: ["completed"],
+    completed: [],
+    cancelled: []
+  };
   await runTransaction(db, async transaction => {
     const orderSnap = await transaction.get(orderRef);
     if (!orderSnap.exists()) throw new Error("অর্ডারটি পাওয়া যায়নি।");
     const order = orderSnap.data();
     const previous = order.status || "pending";
     if (previous === status) return;
+    if (!transitions[previous] || !transitions[previous].includes(status)) throw new Error("এই অর্ডারের বর্তমান অবস্থা থেকে নির্বাচিত অবস্থা অনুমোদিত নয়।");
     const items = Array.isArray(order.items) ? order.items : [];
     const deduct = status === "confirmed" && order.stockDeducted !== true;
     const restore = status === "cancelled" && ["confirmed", "processing"].includes(previous) && order.stockDeducted === true;
