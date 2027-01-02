@@ -8,6 +8,12 @@
 - Firebase storefront and security hardening: [Pull Request #7](https://github.com/mdmehraj/mehraj-official/pull/7) (merged)
 - Main entry: `index.html`
 
+## শাখা ব্যবস্থাপনা
+- Admin Dashboard-এর `শাখা ব্যবস্থাপনা` ট্যাব থেকে শাখা যোগ, সম্পাদনা, সক্রিয়/বন্ধ ও মুছে ফেলা যায়।
+- সক্রিয় শাখাগুলো storefront-এর `শাখাসমূহ` অংশে প্রকাশিত হয়; নিষ্ক্রিয় শাখা সাধারণ ক্রেতারা দেখতে পান না।
+- শাখার তথ্য Firestore `branches` collection-এ রাখা হয়; owner-only writes এবং field validation Firestore Rules দ্বারা প্রয়োগ করা হয়।
+- নতুন rules চালুর আগে Firebase Console-এ `firestore.rules` প্রকাশ করতে হবে।
+
 ## বর্তমান সুবিধা
 - মোবাইল ও ডেস্কটপ উপযোগী storefront
 - পণ্য ক্যাটাগরি, সার্চ ও দাম অনুযায়ী সাজানো

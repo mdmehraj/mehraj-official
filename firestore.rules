@@ -55,7 +55,7 @@ service cloud.firestore {
     function validOrder() {
       return request.resource.data.keys().hasOnly([
           "customerName", "customerPhone", "customerAddress",
-          "items", "total", "status", "createdAt"
+          "items", "total", "branchId", "status", "createdAt"
         ])
         && request.resource.data.customerName is string
         && request.resource.data.customerName.size() > 0
@@ -69,6 +69,10 @@ service cloud.firestore {
         && validOrderItems(request.resource.data.items)
         && request.resource.data.total is number
         && request.resource.data.total >= 0
+        && request.resource.data.branchId is string
+        && request.resource.data.branchId.size() <= 100
+        && (request.resource.data.branchId == "online"
+          || get(/databases/$(database)/documents/branches/$(request.resource.data.branchId)).data.active == true)
         && orderTotalMatches(request.resource.data)
         && request.resource.data.status == "pending"
         && request.resource.data.createdAt == request.time;
@@ -120,6 +124,27 @@ service cloud.firestore {
         && data.email is string && data.email.size() <= 120
         && data.address is string && data.address.size() <= 250
         && data.updatedAt == request.time;
+    }
+
+    function validBranch(data) {
+      return data.keys().hasOnly(["name", "address", "phone", "whatsapp", "hours", "active", "createdAt", "updatedAt"])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.address is string && data.address.size() > 0 && data.address.size() <= 250
+        && data.phone is string && data.phone.size() <= 30
+        && data.whatsapp is string && data.whatsapp.size() <= 30
+        && data.hours is string && data.hours.size() <= 100
+        && data.active is bool;
+    }
+
+    match /branches/{branchId} {
+      allow read: if resource.data.active == true || isOwner();
+      allow create: if isOwner() && validBranch(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner() && validBranch(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
     }
 
     match /settings/{settingId} {

@@ -5,13 +5,33 @@ on:
     branches:
       - main
 
+# Validation is read-only. Never grant repository write permissions to CI.
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   static-validation:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Validate JavaScript, Firebase config, and security guardrails
         run: node scripts/validate.mjs
+      - name: Test PWA offline and cache safety
+        run: node scripts/pwa.test.mjs
+      - name: Install Firebase emulator test tools
+        run: npm install --no-save firebase@11.10.0 @firebase/rules-unit-testing@4 firebase-tools
+      - name: Test Firestore rules in the emulator
+        run: npx firebase-tools emulators:exec --only firestore --project demo-mehraj-official "node scripts/firestore-rules.test.mjs"
+      - name: Test Storage rules in the emulator
+        run: npx firebase-tools emulators:exec --only storage --project demo-mehraj-official "node scripts/storage-rules.test.mjs"

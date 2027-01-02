@@ -120,6 +120,35 @@ for (const [file, required] of [
 }
 
 
+const branchRules = readFileSync("firestore.rules", "utf8");
+for (const fragment of ["function validBranch(data)", "match /branches/{branchId}", "allow read: if resource.data.active == true || isOwner()", '"items", "total", "branchId", "status", "createdAt', "get(/databases/$(database)/documents/branches/$(request.resource.data.branchId)).data.active == true", "allow delete: if isOwner()"]) {
+  if (!branchRules.includes(fragment)) {
+    console.error("FAIL: branch security rule missing: " + fragment);
+    failed = true;
+  }
+}
+const branchStore = readFileSync("firebase-store.js", "utf8");
+for (const fragment of ["export async function listBranches()", "export async function listAdminBranches()", "export async function saveBranch(branch)", "export async function removeBranch(id)", 'branchId: String(order.branchId || "online")']) {
+  if (!branchStore.includes(fragment)) {
+    console.error("FAIL: branch data layer missing: " + fragment);
+    failed = true;
+  }
+}
+const adminHtml = readFileSync("admin.html", "utf8");
+for (const fragment of ['data-tab="branches"', 'id="branchForm"', 'id="branchRows"', "listAdminBranches", "saveBranch"]) {
+  if (!adminHtml.includes(fragment)) {
+    console.error("FAIL: admin branch management missing: " + fragment);
+    failed = true;
+  }
+}
+const storefrontHtml = readFileSync("index.html", "utf8");
+for (const fragment of ['id="branches"', 'id="branchCards"', 'id="orderBranch"', "store.listBranches()", "createOrder({customerName:n,customerPhone:ph,customerAddress:ad,items,total:sum,branchId})"]) {
+  if (!storefrontHtml.includes(fragment)) {
+    console.error("FAIL: public branch directory missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: branch directory, admin management, and owner-only rules");
 const firestoreSource = readFileSync("firestore.rules", "utf8");
 if (/match \/users\/\{userId\}/.test(firestoreSource)) {
   console.error("FAIL: firestore.rules: unused /users access must remain denied until a profile schema is defined");
@@ -153,6 +182,22 @@ for (const fragment of ["user.uid !== OWNER_UID", "runTransaction(db", "order.st
   }
 }
 if (!failed) console.log("PASS: owner guard, transactional stock, and HTTPS image URL checks");
+
+const exportSource = readFileSync("admin.html", "utf8");
+for (const fragment of [
+  "function csvCell(value)",
+  'trimStart()[0]',
+  'link.download="mehraj-official-orders-"',
+  'link.download="mehraj-official-inventory-"',
+  'const csv="\\uFEFF"',
+  '.join("\\r\\n")'
+]) {
+  if (!exportSource.includes(fragment)) {
+    console.error("FAIL: Admin CSV export safety/format check missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: CSV exports include UTF-8 BOM, CRLF rows, and formula-injection protection");
 
 if (failed) process.exit(1);
 console.log("All static checks passed. Firebase Rules and live integration still need emulator/console testing.");

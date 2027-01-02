@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "MEHRAJ OFFICIAL",
+  "short_name": "MEHRAJ",
+  "description": "MEHRAJ OFFICIAL — অনলাইন শপ ও শাখাসমূহ",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f8f7",
+  "theme_color": "#08765b",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

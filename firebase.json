@@ -15,7 +15,8 @@
       ".firebaserc",
       ".git/**",
       ".github/**",
-      "node_modules/**"
+      "node_modules/**",
+      "firebase-config.js"
     ]
   }
 }
