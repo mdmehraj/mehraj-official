@@ -70,7 +70,7 @@ function drawOverview(){
  const sales=orders.filter(o=>o.status==="completed").reduce((sum,o)=>sum+(Number.isSafeInteger(Number(o.total))?Number(o.total):0),0);
  $("statSales").textContent=sales.toLocaleString("en-US")+" QAR";
 }
-function csvCell(value){let text=String(value??"");if(/^[=+\\-@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
+function csvCell(value){let text=String(value??"");if(text[0]==="="||text[0]==="+"||text[0]==="-"||text[0]==="@"||text[0]==="\\t"||text[0]==="\\r")text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
 function exportOrdersCsv(){
  const q=($("orderSearch")?.value||"").trim().toLocaleLowerCase(),status=$("orderStatusFilter")?.value||"";
  const filtered=orders.filter(o=>(!status||(o.status||"pending")===status)&&[o.id,o.customerName,o.customerPhone].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
