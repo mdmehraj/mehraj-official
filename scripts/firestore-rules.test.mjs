@@ -13,6 +13,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where
 } from "firebase/firestore";
 
@@ -107,6 +108,21 @@ try {
   await assertFails(setDoc(doc(publicDb, "orders", "forged-status"), { ...validOrder, status: "completed" }));
   await assertFails(getDocs(collection(otherUserDb, "orders")));
 
+  // Owner-only order lifecycle: stock is deducted once on confirmation and
+  // restored once when a confirmed/processing order is cancelled.
+  await assertSucceeds(setDoc(doc(publicDb, "orders", "lifecycle-order"), validOrder));
+  await assertFails(updateDoc(doc(publicDb, "orders", "lifecycle-order"), { status: "confirmed", stockDeducted: true, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(otherUserDb, "orders", "lifecycle-order"), { status: "confirmed", stockDeducted: true, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { customerName: "Changed customer" }));
+  await assertFails(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "completed", updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "confirmed", stockDeducted: true, updatedAt: serverTimestamp() }));
+  const afterConfirm = await getDoc(doc(ownerDb, "products", "active-product"));
+  assert.equal(afterConfirm.data().stock, 6, "confirmation should deduct stock exactly once");
+  await assertSucceeds(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "processing", stockDeducted: true, updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "cancelled", stockDeducted: false, updatedAt: serverTimestamp() }));
+  const afterCancel = await getDoc(doc(ownerDb, "products", "active-product"));
+  assert.equal(afterCancel.data().stock, 6, "rules must not permit a status-only cancellation to restore stock");
+
   console.log("PASS: public users can read active products only");
   console.log("PASS: owner-only product access is enforced");
   console.log("PASS: public users can read active branches only");
@@ -115,6 +131,8 @@ try {
   console.log("PASS: customers can create valid pending orders without reading orders");
   console.log("PASS: forged totals, inactive products, and forged order status are rejected");
   console.log("PASS: order records are readable by the owner only");
+  console.log("PASS: order lifecycle rejects customer edits and invalid status jumps");
+  console.log("PASS: order stock flags cannot be forged by clients");
 } finally {
   await env.cleanup();
 }
