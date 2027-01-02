@@ -37,12 +37,26 @@ const product = (overrides = {}) => ({
   ...overrides
 });
 
+const branch = (overrides = {}) => ({
+  name: "Test branch",
+  address: "Test address",
+  phone: "",
+  whatsapp: "",
+  hours: "09:00-18:00",
+  active: true,
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+  ...overrides
+});
+
 try {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
     await setDoc(doc(db, "products", "active-product"), product());
     await setDoc(doc(db, "products", "inactive-product"), product({ active: false }));
+    await setDoc(doc(db, "branches", "active-branch"), branch());
+    await setDoc(doc(db, "branches", "inactive-branch"), branch({ active: false }));
   });
 
   const publicDb = env.unauthenticatedContext().firestore();
@@ -54,6 +68,14 @@ try {
   await assertSucceeds(getDoc(doc(ownerDb, "products", "inactive-product")));
   await assertFails(setDoc(doc(otherUserDb, "products", "blocked-product"), product()));
   await assertSucceeds(setDoc(doc(ownerDb, "products", "owner-product"), product()));
+
+  await assertSucceeds(getDocs(query(collection(publicDb, "branches"), where("active", "==", true))));
+  await assertSucceeds(getDoc(doc(publicDb, "branches", "active-branch")));
+  await assertFails(getDoc(doc(publicDb, "branches", "inactive-branch")));
+  await assertSucceeds(getDoc(doc(ownerDb, "branches", "inactive-branch")));
+  await assertFails(setDoc(doc(otherUserDb, "branches", "blocked-branch"), branch()));
+  await assertSucceeds(setDoc(doc(ownerDb, "branches", "owner-branch"), branch()));
+  await assertFails(setDoc(doc(ownerDb, "branches", "invalid-branch"), branch({ name: "" })));
 
   const validOrder = {
     customerName: "Test customer",
@@ -74,11 +96,22 @@ try {
     items: [{ productId: "inactive-product", name: "Test item", price: 10, quantity: 1 }],
     total: 10
   }));
+  await assertFails(setDoc(doc(publicDb, "orders", "inactive-branch-order"), {
+    ...validOrder,
+    branchId: "inactive-branch"
+  }));
+  await assertSucceeds(setDoc(doc(publicDb, "orders", "active-branch-order"), {
+    ...validOrder,
+    branchId: "active-branch"
+  }));
   await assertFails(setDoc(doc(publicDb, "orders", "forged-status"), { ...validOrder, status: "completed" }));
   await assertFails(getDocs(collection(otherUserDb, "orders")));
 
   console.log("PASS: public users can read active products only");
   console.log("PASS: owner-only product access is enforced");
+  console.log("PASS: public users can read active branches only");
+  console.log("PASS: branch writes and invalid branch data are owner-protected");
+  console.log("PASS: orders accept active branches and reject inactive branches");
   console.log("PASS: customers can create valid pending orders without reading orders");
   console.log("PASS: forged totals, inactive products, and forged order status are rejected");
   console.log("PASS: order records are readable by the owner only");
