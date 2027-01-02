@@ -3,7 +3,7 @@
 // Never add a service-account key or admin credential to this browser app.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
-  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDocs, getDoc, setDoc, addDoc,
@@ -22,6 +22,7 @@ export function watchAuth(callback) {
   return onAuthStateChanged(auth, callback);
 }
 export async function adminLogin(email, password) {
+  await setPersistence(auth, browserSessionPersistence);
   const result = await signInWithEmailAndPassword(auth, email.trim(), password);
   return result.user;
 }
@@ -67,7 +68,7 @@ export async function saveProduct(product) {
 export async function uploadProductImage(file) {
   requireAdmin();
   if (!file || !file.type || !file.type.startsWith("image/")) throw new Error("একটি image file নির্বাচন করুন।");
-  if (file.size > 5 * 1024 * 1024) throw new Error("ছবির আকার সর্বোচ্চ 5 MB হতে পারবে।");
+  if (file.size >= 5 * 1024 * 1024) throw new Error("ছবির আকার সর্বোচ্চ 5 MB হতে পারবে।");
   const allowed = ["image/jpeg", "image/png", "image/webp"];
   if (!allowed.includes(file.type)) throw new Error("শুধু JPG, PNG অথবা WebP ছবি গ্রহণযোগ্য।");
   const safeName = String(file.name || "product-image").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
