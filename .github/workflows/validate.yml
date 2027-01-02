@@ -5,7 +5,6 @@ on:
     branches:
       - main
 
-# The validation job only reads the repository; do not grant write permissions.
 permissions:
   contents: read
 
@@ -25,8 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install test dependencies
+        run: npm install
       - name: Validate JavaScript, Firebase config, and security guardrails
-        run: node scripts/validate.mjs
+        run: npm run validate
 
   firebase-emulator-validation:
     runs-on: ubuntu-latest
@@ -42,8 +43,10 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "25"
+          java-version: "21"
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
-      - name: Compile Firestore and Storage rules in local emulators
-        run: firebase emulators:exec --only auth,firestore,storage --project demo-mehraj-official "node scripts/validate.mjs"
+      - name: Install test dependencies
+        run: npm install
+      - name: Run Firestore and Storage authorization tests in emulators
+        run: firebase emulators:exec --only firestore,storage --project demo-mehraj-official "npm run test:rules"
