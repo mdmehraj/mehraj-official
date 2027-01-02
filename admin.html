@@ -60,7 +60,7 @@ function exportProductsCsv(){
  const filtered=products.filter(p=>String(p.name||"").toLocaleLowerCase().includes(q)||String(p.category||"").toLocaleLowerCase().includes(q));
  const rows=[["Product ID","Product","Category","Price QAR","Stock","Stock Value QAR","Active","Description"]];
  for(const p of filtered){const stock=Number(p.stock||0),price=Number(p.price||0);rows.push([p.id,p.name,p.category,price,stock,price*stock,p.active===false?"No":"Yes",p.description||""]);}
- const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+ const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="mehraj-official-inventory-"+new Date().toISOString().slice(0,10)+".csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  msg("productMsg",filtered.length+"টি পণ্যের স্টক রিপোর্ট এক্সপোর্ট হয়েছে।");
@@ -88,13 +88,13 @@ function drawOverview(){
  $("statMonthSales").textContent=monthSales.toLocaleString("en-US")+" QAR";
  $("statCancelled").textContent=orders.filter(o=>o.status==="cancelled").length;
 }
-function csvCell(value){let text=String(value??"");if(text[0]==="="||text[0]==="+"||text[0]==="-"||text[0]==="@"||text[0]==="\\t"||text[0]==="\\r")text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
+function csvCell(value){let text=String(value??"");if(text[0]==="="||text[0]==="+"||text[0]==="-"||text[0]==="@"||text[0]==="\t"||text[0]==="\r")text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
 function exportOrdersCsv(){
  const q=($("orderSearch")?.value||"").trim().toLocaleLowerCase(),status=$("orderStatusFilter")?.value||"";
  const filtered=orders.filter(o=>(!status||(o.status||"pending")===status)&&[o.id,o.customerName,o.customerPhone].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
  const rows=[["Order ID","Customer","Phone","Address","Branch","Items","Total QAR","Status","Created At"]];
  for(const o of filtered){const branch=branches.find(b=>b.id===o.branchId)?.name||(o.branchId==="online"?"Online":"Unknown");const items=(o.items||[]).map(x=>(x.name||x.productName||"Product")+" x "+(x.quantity||x.qty||1)).join("; ");const created=o.createdAt?.toDate?o.createdAt.toDate().toISOString():o.createdAt?.seconds?new Date(o.createdAt.seconds*1000).toISOString():String(o.createdAt||"");rows.push([o.id,o.customerName,o.customerPhone,o.customerAddress,branch,items,o.total,o.status||"pending",created]);}
- const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+ const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="mehraj-official-orders-"+new Date().toISOString().slice(0,10)+".csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  msg("orderMsg",filtered.length+"টি অর্ডার CSV ফাইলে এক্সপোর্ট হয়েছে।");
