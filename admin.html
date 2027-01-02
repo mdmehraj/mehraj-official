@@ -59,7 +59,28 @@ function drawOrders(){
 async function loadOrders(){orders=await api.listOrders();drawOrders()}
 $("loginBtn").addEventListener("click",async()=>{msg("loginMsg","লগইন হচ্ছে...");try{await api.adminLogin($("email").value,$("password").value);$("password").value="";}catch(e){msg("loginMsg",e.message||"লগইন ব্যর্থ হয়েছে")}});
 $("logoutBtn").addEventListener("click",()=>api.adminLogout());
-$("productForm").addEventListener("submit",async e=>{e.preventDefault();try{const id=$("pid").value||undefined;let image=$("pimage").value.trim();const file=$("pimagefile").files[0];if(file){msg("productMsg","ছবি আপলোড হচ্ছে...");image=await api.uploadProductImage(file)}await api.saveProduct({id,name:$("pname").value.trim(),category:$("pcat").value.trim(),price:Number($("pprice").value),stock:Number($("pstock").value),image,emoji:$("pemoji").value,description:$("pdesc").value.trim(),active:$("pactive").value==="true"});msg("productMsg","পণ্য সংরক্ষণ হয়েছে");resetProduct();await loadProducts()}catch(err){msg("productMsg",err.message||"সংরক্ষণ করা যায়নি")}});
+let productSaving=false;
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(productSaving)return msg("productMsg","সংরক্ষণ চলছে, অনুগ্রহ করে অপেক্ষা করুন।");
+ const name=$("pname").value.trim(),category=$("pcat").value.trim();
+ const price=Number($("pprice").value),stock=Number($("pstock").value);
+ const file=$("pimagefile").files[0];
+ if(!name||name.length>120||!category||category.length>60)return msg("productMsg","পণ্যের নাম ও ক্যাটাগরি সঠিকভাবে দিন।");
+ if(!Number.isSafeInteger(price)||price<0||!Number.isSafeInteger(stock)||stock<0)return msg("productMsg","দাম ও স্টক শূন্য বা তার বেশি পূর্ণসংখ্যা হতে হবে।");
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>=5*1024*1024))return msg("productMsg","শুধু JPG, PNG বা WebP ছবি (সর্বোচ্চ 5 MB) দিন।");
+ productSaving=true;
+ const submit=$("productForm").querySelector('button[type="submit"]');
+ if(submit){submit.disabled=true;submit.textContent="সংরক্ষণ হচ্ছে..."}
+ try{
+  const id=$("pid").value||undefined;
+  let image=$("pimage").value.trim();
+  if(file){msg("productMsg","ছবি আপলোড হচ্ছে...");image=await api.uploadProductImage(file)}
+  await api.saveProduct({id,name,category,price,stock,image,emoji:$("pemoji").value,description:$("pdesc").value.trim(),active:$("pactive").value==="true"});
+  msg("productMsg","পণ্য সংরক্ষণ হয়েছে");resetProduct();await loadProducts();
+ }catch(err){msg("productMsg",err.message||"সংরক্ষণ করা যায়নি")}
+ finally{productSaving=false;if(submit){submit.disabled=false;submit.textContent="সংরক্ষণ"}}
+});
 $("resetProduct").addEventListener("click",resetProduct);
 $("refreshProducts").addEventListener("click",()=>loadProducts().catch(e=>msg("productMsg",e.message)));
 $("refreshOrders").addEventListener("click",()=>loadOrders().catch(e=>msg("orderMsg",e.message)));
