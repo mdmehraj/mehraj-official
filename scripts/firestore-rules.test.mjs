@@ -75,7 +75,7 @@ try {
     total: 10
   }));
   await assertFails(setDoc(doc(publicDb, "orders", "forged-status"), { ...validOrder, status: "completed" }));
-  await assertFails(setDoc(doc(otherUserDb, "orders", "other-user-read-attempt"), { ...validOrder, total: 20 }));
+  await assertFails(getDoc(doc(otherUserDb, "orders", "valid-public-order")));
 
   console.log("PASS: public users can read active products only");
   console.log("PASS: owner-only product access is enforced");
