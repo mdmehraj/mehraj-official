@@ -18,10 +18,11 @@ Firebase Web config browser app-এ ব্যবহারের জন্য; �
 4. Storage > Get started দিয়ে Firebase Storage bucket তৈরি করুন।
 
 ## ৩. Firestore ও Storage rules
-1. firestore.rules এবং storage.rules—দুই ফাইলে REPLACE_WITH_OWNER_AUTH_UID placeholder-টি Admin UID দিয়ে বদলান।
-2. Firestore Database > Rules-এ firestore.rules paste করে Publish করুন।
-3. Storage > Rules-এ storage.rules paste করে Publish করুন।
-4. Owner UID বসানো ও rules publish না করলে Admin product/order/settings operation এবং product image upload কাজ করবে না।
+1. GitHub branch `config/set-owner-admin-uid` থেকে `firestore.rules` ও `storage.rules` খুলুন।
+2. Firebase Console-এর Firestore Database > Rules-এ `firestore.rules`-এর বর্তমান সম্পূর্ণ content paste করে Publish করুন।
+3. Storage > Rules-এ `storage.rules`-এর বর্তমান সম্পূর্ণ content paste করে Publish করুন।
+4. Authentication > Users-এ Admin UID-টি মিলিয়ে নিন। UID ভুল হলে Rules Publish করবেন না।
+5. Rules publish না হওয়া পর্যন্ত Admin product/order/settings operation এবং image upload live-এ কাজ করবে না।
 
 Rules public visitor-কে active product ও settings/store পড়তে দেয়। Customer order create করার সময় product ID, active status, listed price এবং বর্তমান stock-এর বিরুদ্ধে item যাচাই করে। Admin-only operations-এ owner UID প্রয়োজন।
 
@@ -41,7 +42,7 @@ Rules public visitor-কে active product ও settings/store পড়তে দ�
 - Firestore rules item-এর product existence, active flag, price, available stock, quantity, এবং মোট হিসাব পরীক্ষা করে। এক অর্ডারে সর্বোচ্চ 5টি distinct item রাখা হয়েছে।
 - Firestore rules প্রতিটি order item-এর product ID, active flag, listed price, stock limit, unique product ID এবং মোট হিসাব যাচাই করে। তবে এটি stock reserve/deduct করে না; একই সময়ে একাধিক অর্ডার এলে oversell হতে পারে। Real sales/payment-এর আগে trusted Cloud Function/সার্ভার checkout-এ transaction দিয়ে stock reserve/deduct যোগ করতে হবে।
 - Public order creation-এ spam/abuse ঠেকাতে Firebase App Check, rate limiting এবং server-side validation যোগ করুন।
-- Product image Storage path owner UID-তে সীমাবদ্ধ; public image read enabled, কারণ storefront-এ ছবি দেখাতে হয়। Client upload-এ সর্বোচ্চ 5 MB; Storage rules-এ 5 MB-এর কম ফাইল অনুমোদিত।
+- Product image Storage path owner UID-তে সীমাবদ্ধ; public image read enabled, কারণ storefront-এ ছবি দেখাতে হয়। Client ও Storage rules—দুই জায়গাতেই 5 MB-এর কম ফাইল অনুমোদিত।
 - Customer phone/address ব্যক্তিগত তথ্য। Privacy notice দেখুন; অপ্রয়োজনীয়ভাবে তথ্য সংরক্ষণ/শেয়ার করবেন না।
 - Demo sample data বাস্তব inventory বা confirmed price নয়।
 
