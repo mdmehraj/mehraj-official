@@ -5,7 +5,7 @@
 ## Live preview / repository
 - Repository: https://github.com/mdmehraj/mehraj-official
 - Primary branch: `main`
-- Latest improvement under review: [Pull Request #2](https://github.com/mdmehraj/mehraj-official/pull/2)
+- Latest Firebase configuration safety checks: [Pull Request #5](https://github.com/mdmehraj/mehraj-official/pull/5)
 - Main entry: `index.html`
 
 ## বর্তমান সুবিধা
@@ -17,7 +17,7 @@
 - Product image upload (JPG/PNG/WebP, সর্বোচ্চ 5 MB)
 
 ## গুরুত্বপূর্ণ সীমাবদ্ধতা
-- Firebase সংযোগের client code যোগ করা হয়েছে; live use-এর জন্য Console setup ও test বাকি।
+- Firebase সংযোগের client code যোগ করা হয়েছে; GitHub Actions static checks pass করেছে, তবে live use-এর জন্য Console setup ও end-to-end test বাকি।
 - Firebase সংযোগ ব্যর্থ হলে storefront demo fallback দেখায়; fallback data অন্য ডিভাইসে sync হয় না।
 - Admin panel Firebase Authentication ব্যবহার করে; Firebase config ও owner UID setup ছাড়া login/write কাজ করবে না।
 - Firebase সংযোগ ও rules ঠিক থাকলে checkout pending Firestore order তৈরি করে; WhatsApp message আলাদাভাবে খুলতে পারে। এটি payment নয়।
