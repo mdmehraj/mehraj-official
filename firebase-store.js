@@ -25,11 +25,21 @@ if (firebaseConfig.appCheckSiteKey && !firebaseConfig.appCheckSiteKey.startsWith
 
 // Keep admin identity in Firebase Authentication; never trust a client-side password.
 export function watchAuth(callback) {
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth, user => {
+    if (user && user.uid !== OWNER_UID) {
+      signOut(auth).finally(() => callback(null));
+      return;
+    }
+    callback(user);
+  });
 }
 export async function adminLogin(email, password) {
   await setPersistence(auth, browserSessionPersistence);
   const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+  if (result.user.uid !== OWNER_UID) {
+    await signOut(auth);
+    throw new Error("এই Firebase অ্যাকাউন্টটি MEHRAJ OFFICIAL-এর অনুমোদিত Admin নয়।");
+  }
   return result.user;
 }
 export async function adminLogout() {
