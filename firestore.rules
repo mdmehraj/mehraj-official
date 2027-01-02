@@ -7,9 +7,10 @@ service cloud.firestore {
         && request.auth.uid == "REPLACE_WITH_OWNER_AUTH_UID";
     }
 
-    function listedProductAllowsOrder(productId, price, quantity) {
+    function listedProductAllowsOrder(productId, name, price, quantity) {
       let product = get(/databases/$(database)/documents/products/$(productId));
       return product.data.active == true
+        && product.data.name == name
         && product.data.price == price
         && product.data.stock >= quantity;
     }
@@ -28,7 +29,7 @@ service cloud.firestore {
         && item.quantity is int
         && item.quantity >= 1
         && item.quantity <= 99
-        && listedProductAllowsOrder(item.productId, item.price, item.quantity);
+        && listedProductAllowsOrder(item.productId, item.name, item.price, item.quantity);
     }
     function validOrderItems(items) {
       return items is list
