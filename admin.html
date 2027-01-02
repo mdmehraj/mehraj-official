@@ -21,7 +21,7 @@ table th{color:#52665d;background:#f7faf8;font-weight:800}td,th{padding:12px}.st
 <section id="dashboard" class="hidden">
 <div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">Dashboard</h2><small id="who"></small></div><button class="btn muted" id="logoutBtn">Logout</button></div>
 <div class="card"><div class="tabs"><button class="btn tab active" data-tab="products">পণ্য</button><button class="btn muted tab" data-tab="orders">অর্ডার</button><button class="btn muted tab" data-tab="settings">দোকানের তথ্য</button><button class="btn muted tab" data-tab="locations">প্রতিষ্ঠান / মার্কেট</button></div></div>
-<div class="grid" id="overviewStats"><div class="card"><small>মোট পণ্য</small><h2 id="statProducts">—</h2></div><div class="card"><small>মোট অর্ডার</small><h2 id="statOrders">—</h2></div><div class="card"><small>নতুন অর্ডার</small><h2 id="statPending">—</h2></div><div class="card"><small>সম্পন্ন বিক্রয়</small><h2 id="statSales">—</h2></div></div>
+<div class="grid" id="overviewStats"><div class="card"><small>মোট পণ্য</small><h2 id="statProducts">—</h2></div><div class="card"><small>মোট অর্ডার</small><h2 id="statOrders">—</h2></div><div class="card"><small>নতুন অর্ডার</small><h2 id="statPending">—</h2></div><div class="card"><small>সম্পন্ন বিক্রয়</small><h2 id="statSales">—</h2></div></div><div class="card"><div class="row" style="justify-content:space-between"><h3>স্টক সতর্কতা</h3><span class="status" id="statLowStock">—</span></div><p id="lowStockList" class="muted" aria-live="polite">পণ্যের তথ্য লোড হচ্ছে...</p><small>৫ বা তার কম স্টক থাকলে এখানে দেখাবে।</small></div>
 <section id="productsTab">
 <div class="card"><h3 id="productTitle">নতুন পণ্য যোগ করুন</h3><form id="productForm"><input id="pid" type="hidden"><div class="grid">
 <div class="field"><label>পণ্যের নাম</label><input id="pname" required maxlength="120"></div>
@@ -81,6 +81,9 @@ function drawOverview(){
  $("statPending").textContent=orders.filter(o=>(o.status||"pending")==="pending").length;
  const sales=orders.filter(o=>o.status==="completed").reduce((sum,o)=>sum+(Number.isSafeInteger(Number(o.total))?Number(o.total):0),0);
  $("statSales").textContent=sales.toLocaleString("en-US")+" QAR";
+ const low=products.filter(p=>Number(p.stock)<=5);
+ $("statLowStock").textContent=low.length+"টি সতর্কতা";
+ $("lowStockList").textContent=low.length?low.map(p=>String(p.name)+" ("+Math.max(0,Number(p.stock)||0)+" বাকি)").join(" · "):"কম স্টকের পণ্য নেই।";
 }
 function drawOrders(){
  const q=($("orderSearch")?.value||"").trim().toLocaleLowerCase(),status=$("orderStatusFilter")?.value||"";
