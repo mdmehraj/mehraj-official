@@ -88,7 +88,7 @@ function drawOverview(){
  $("statMonthSales").textContent=monthSales.toLocaleString("en-US")+" QAR";
  $("statCancelled").textContent=orders.filter(o=>o.status==="cancelled").length;
 }
-function csvCell(value){let text=String(value??"");if(/^[\\u0000-\\u0020]*[=+\\-@]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
+function csvCell(value){let text=String(value??"");const first=text.trimStart()[0];if(first&&"=+-@".includes(first))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
 function exportOrdersCsv(){
  const q=($("orderSearch")?.value||"").trim().toLocaleLowerCase(),status=$("orderStatusFilter")?.value||"";
  const filtered=orders.filter(o=>(!status||(o.status||"pending")===status)&&[o.id,o.customerName,o.customerPhone].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
