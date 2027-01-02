@@ -21,6 +21,7 @@ table th{color:#52665d;background:#f7faf8;font-weight:800}td,th{padding:12px}.st
 <section id="dashboard" class="hidden">
 <div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">Dashboard</h2><small id="who"></small></div><button class="btn muted" id="logoutBtn">Logout</button></div>
 <div class="card"><div class="tabs"><button class="btn tab active" data-tab="products">পণ্য</button><button class="btn muted tab" data-tab="orders">অর্ডার</button><button class="btn muted tab" data-tab="settings">দোকানের তথ্য</button></div></div>
+<div class="grid" id="overviewStats"><div class="card"><small>মোট পণ্য</small><h2 id="statProducts">—</h2></div><div class="card"><small>মোট অর্ডার</small><h2 id="statOrders">—</h2></div><div class="card"><small>নতুন অর্ডার</small><h2 id="statPending">—</h2></div><div class="card"><small>সম্পন্ন বিক্রয়</small><h2 id="statSales">—</h2></div></div>
 <section id="productsTab">
 <div class="card"><h3 id="productTitle">নতুন পণ্য যোগ করুন</h3><form id="productForm"><input id="pid" type="hidden"><div class="grid">
 <div class="field"><label>পণ্যের নাম</label><input id="pname" required maxlength="120"></div>
@@ -59,7 +60,14 @@ function drawProducts(){
  $("productCount").textContent=query?filtered.length+" / "+products.length+"টি পণ্য পাওয়া গেছে": "মোট "+products.length+"টি পণ্য";
  $("productRows").innerHTML=filtered.map(p=>'<tr><td>'+esc(p.name)+'<br><small>'+esc(p.category||"")+'</small></td><td>'+esc(p.price)+'</td><td>'+esc(p.stock??0)+'</td><td>'+(p.active===false?"বন্ধ":"সক্রিয়")+'</td><td><div class="row"><button class="btn muted" data-edit="'+esc(p.id)+'">Edit</button><button class="btn danger" data-delete="'+esc(p.id)+'">Delete</button></div></td></tr>').join("")||'<tr><td colspan="5">'+(query?"কোনো মিল পাওয়া যায়নি।":"এখনো পণ্য যোগ করা হয়নি।")+'</td></tr>';
 }
-async function loadProducts(){products=await api.listProducts();drawProducts()}
+async function loadProducts(){products=await api.listProducts();drawProducts();drawOverview()}
+function drawOverview(){
+ $("statProducts").textContent=products.length;
+ $("statOrders").textContent=orders.length;
+ $("statPending").textContent=orders.filter(o=>(o.status||"pending")==="pending").length;
+ const sales=orders.filter(o=>o.status==="completed").reduce((sum,o)=>sum+(Number.isSafeInteger(Number(o.total))?Number(o.total):0),0);
+ $("statSales").textContent=sales.toLocaleString("en-US")+" QAR";
+}
 function drawOrders(){
  const q=($("orderSearch")?.value||"").trim().toLocaleLowerCase(),status=$("orderStatusFilter")?.value||"";
  const filtered=orders.filter(o=>(!status||(o.status||"pending")===status)&&[o.id,o.customerName,o.customerPhone].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
@@ -71,7 +79,7 @@ function drawOrders(){
   return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customerName)+'<br>'+esc(o.customerPhone)+'<br>'+esc(o.customerAddress)+'</td><td>'+esc((o.items||[]).map(i=>(i.name||i.productName||"পণ্য")+" × "+(i.quantity||i.qty||1)).join(", "))+'</td><td>'+esc(o.total)+'</td><td><span class="status">'+esc(labels[current]||current)+'</span></td><td><select data-status="'+esc(o.id)+'">'+options.map(s=>'<option '+(current===s?"selected":"")+' value="'+s+'">'+(labels[s]||s)+'</option>').join("")+'</select></td></tr>';
  }).join("")||'<tr><td colspan="6">কোনো অর্ডার পাওয়া যায়নি।</td></tr>';
 }
-async function loadOrders(){orders=await api.listOrders();drawOrders()}
+async function loadOrders(){orders=await api.listOrders();drawOrders();drawOverview()}
 $("loginBtn").addEventListener("click",async()=>{msg("loginMsg","লগইন হচ্ছে...");try{await api.adminLogin($("email").value,$("password").value);$("password").value="";}catch(e){msg("loginMsg",e.message||"লগইন ব্যর্থ হয়েছে")}});
 $("logoutBtn").addEventListener("click",()=>api.adminLogout());
 let productSaving=false;
