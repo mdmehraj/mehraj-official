@@ -40,6 +40,8 @@ try {
     const db = context.firestore();
     await setDoc(doc(db, "products", "active-item"), activeProduct);
     await setDoc(doc(db, "products", "inactive-item"), { ...activeProduct, active: false });
+    await setDoc(doc(db, "locations", "active-location"), { name: "Test pickup", address: "Test address", phone: "", hours: "09:00-18:00", description: "", active: true, createdAt: new Date(), updatedAt: new Date() });
+    await setDoc(doc(db, "locations", "inactive-location"), { name: "Closed pickup", address: "Test address", phone: "", hours: "09:00-18:00", description: "", active: false, createdAt: new Date(), updatedAt: new Date() });
   });
 
   const guestDb = testEnv.unauthenticatedContext().firestore();
@@ -82,6 +84,19 @@ try {
     ...validOrder,
     total: 199
   }));
+  await assertFails(setDoc(doc(guestDb, "orders", "invalid-status"), {
+    ...validOrder,
+    status: "completed"
+  }));
+  const pickupOrder = { ...validOrder, fulfillmentMode: "pickup", locationId: "active-location", locationName: "Test pickup" };
+  await assertSucceeds(setDoc(doc(guestDb, "orders", "valid-pickup"), pickupOrder));
+  await assertFails(setDoc(doc(guestDb, "orders", "inactive-pickup"), { ...pickupOrder, locationId: "inactive-location", locationName: "Closed pickup" }));
+  await assertFails(setDoc(doc(guestDb, "orders", "forged-pickup-name"), { ...pickupOrder, locationName: "Different location" }));
+  await assertFails(getDoc(doc(guestDb, "orders", "valid-order")));
+  await assertSucceeds(getDoc(doc(ownerDb, "orders", "valid-order")));
+  const otherOwnerDb = testEnv.authenticatedContext("not-the-owner").firestore();
+  await assertFails(getDoc(doc(otherOwnerDb, "orders", "valid-order")));
+  console.log("PASS: order status, pickup locations, and owner-only order reads are enforced");
   console.log("PASS: valid pending orders succeed; forged prices and totals are denied");
 
   const ownerStorage = testEnv.authenticatedContext(ownerUid).storage();
