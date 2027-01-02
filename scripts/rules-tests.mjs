@@ -49,6 +49,16 @@ try {
   await assertFails(getDoc(doc(guestDb, "products", "inactive-item")));
   await assertFails(setDoc(doc(guestDb, "products", "guest-write"), activeProduct));
   console.log("PASS: public can read active products only; guest writes are denied");
+  await assertSucceeds(getDoc(doc(guestDb, "locations", "active-location")));
+  await assertFails(getDoc(doc(guestDb, "locations", "inactive-location")));
+  const ownerDb = testEnv.authenticatedContext(ownerUid).firestore();
+  await assertSucceeds(getDoc(doc(ownerDb, "locations", "inactive-location")));
+  const otherOwnerDb = testEnv.authenticatedContext("not-the-owner").firestore();
+  await assertFails(setDoc(doc(otherOwnerDb, "locations", "forged-location"), {
+    name: "Forged", address: "Test address", phone: "", hours: "", description: "",
+    active: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  console.log("PASS: public location reads expose active locations only; owner-only writes are enforced");
 
   const ownerDb = testEnv.authenticatedContext(ownerUid).firestore();
   await assertSucceeds(setDoc(doc(ownerDb, "products", "owner-item"), {
@@ -94,7 +104,6 @@ try {
   await assertFails(setDoc(doc(guestDb, "orders", "forged-pickup-name"), { ...pickupOrder, locationName: "Different location" }));
   await assertFails(getDoc(doc(guestDb, "orders", "valid-order")));
   await assertSucceeds(getDoc(doc(ownerDb, "orders", "valid-order")));
-  const otherOwnerDb = testEnv.authenticatedContext("not-the-owner").firestore();
   await assertFails(getDoc(doc(otherOwnerDb, "orders", "valid-order")));
   console.log("PASS: order status, pickup locations, and owner-only order reads are enforced");
   console.log("PASS: valid pending orders succeed; forged prices and totals are denied");
@@ -108,6 +117,7 @@ try {
   await assertFails(uploadBytes(ref(guestStorage, `product-images/${ownerUid}/guest.webp`), smallImage, {
     contentType: "image/webp"
   }));
+  await assertFails(uploadBytes(ref(testEnv.authenticatedContext("not-the-owner").storage(), `product-images/${ownerUid}/other-owner.webp`), smallImage, { contentType: "image/webp" }));
   await assertFails(uploadBytes(ref(ownerStorage, `product-images/${ownerUid}/bad.txt`), smallImage, {
     contentType: "text/plain"
   }));
