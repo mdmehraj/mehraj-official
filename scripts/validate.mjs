@@ -145,6 +145,26 @@ for (const fragment of ["function validProduct(data)", "data.price is int", "dat
   }
 }
 if (!failed) console.log("PASS: Firestore product field validation");
+const locationRuleSource = firestoreSource.slice(firestoreSource.indexOf("function validLocation"), firestoreSource.indexOf('match /orders/'));
+for (const fragment of ["data.createdAt is timestamp", "data.updatedAt is timestamp"]) {
+  if (!locationRuleSource.includes(fragment)) {
+    console.error("FAIL: Firestore location timestamp validation missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: Firestore location timestamp validation");
+if (!firestoreSource.includes("request.resource.data.createdAt == resource.data.createdAt")) {
+  console.error("FAIL: Firestore updates must preserve original createdAt timestamps");
+  failed = true;
+} else console.log("PASS: immutable createdAt on document updates");
+const ownerUid = '2IPQ3nrCXwa8kso4lTmSK47pduK2';
+for (const [file, source] of [["firestore.rules", firestoreSource], ["storage.rules", readFileSync("storage.rules", "utf8")], ["firebase-store.js", storeSource]]) {
+  if (!source.includes(ownerUid)) {
+    console.error("FAIL: owner UID mismatch or missing in " + file);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: owner UID consistent across Firestore, Storage, and app");
 const appSource = readFileSync("firebase-store.js", "utf8");
 for (const fragment of ["user.uid !== OWNER_UID", "runTransaction(db", "order.stockDeducted !== true", "order.stockDeducted === true", "parsed.protocol !== \"https:\""]) {
   if (!appSource.includes(fragment)) {
