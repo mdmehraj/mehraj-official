@@ -142,7 +142,7 @@ export async function createOrder(order) {
   }
   const ref = await addDoc(collection(db, "orders"), {
     customerName, customerPhone, customerAddress, items, total,
-    status: "pending", createdAt: serverTimestamp()
+    branchId: String(order.branchId || "online"), status: "pending", createdAt: serverTimestamp()
   });
   return ref.id;
 }
