@@ -32,7 +32,7 @@ table th{color:#52665d;background:#f7faf8;font-weight:800}td,th{padding:12px}.st
 <div class="field"><label>বর্ণনা</label><input id="pdesc" maxlength="250"></div>
 <div class="field"><label>সক্রিয় পণ্য?</label><select id="pactive"><option value="true">হ্যাঁ</option><option value="false">না</option></select></div>
 </div><div class="row"><button class="btn" type="submit">সংরক্ষণ</button><button class="btn muted" type="button" id="resetProduct">ফর্ম পরিষ্কার</button></div></form><p id="productMsg" class="message"></p></div>
-<div class="card"><div class="row" style="justify-content:space-between"><h3>পণ্যের তালিকা</h3><button class="btn muted" id="refreshProducts">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>পণ্য</th><th>দাম</th><th>স্টক</th><th>অবস্থা</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h3>পণ্যের তালিকা</h3><button class="btn muted" id="refreshProducts">Refresh</button></div><div class="field"><label for="productSearch">পণ্য খুঁজুন</label><input id="productSearch" type="search" placeholder="নাম বা ক্যাটাগরি লিখুন..."></div><p id="productCount" class="muted" aria-live="polite"></p><div class="tablewrap"><table><thead><tr><th>পণ্য</th><th>দাম</th><th>স্টক</th><th>অবস্থা</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
 </section>
 <section id="ordersTab" class="hidden"><div class="card"><div class="row" style="justify-content:space-between"><h3>গ্রাহকের অর্ডার</h3><button class="btn muted" id="refreshOrders">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody id="orderRows"></tbody></table></div><p id="orderMsg" class="message"></p></div></section>
 <section id="settingsTab" class="hidden"><div class="card"><h3>দোকানের তথ্য</h3><form id="settingsForm"><div class="grid"><div class="field"><label>দোকানের নাম</label><input id="sname" maxlength="100"></div><div class="field"><label>WhatsApp নম্বর (দেশের কোডসহ)</label><input id="swa" maxlength="20"></div><div class="field"><label>ফোন</label><input id="sphone" maxlength="30"></div><div class="field"><label>ইমেইল</label><input id="semail" type="email" maxlength="120"></div><div class="field"><label>ঠিকানা</label><input id="saddress" maxlength="250"></div></div><button class="btn">তথ্য সংরক্ষণ</button></form><p id="settingsMsg" class="message"></p></div></section>
@@ -54,7 +54,10 @@ $("pimagefile").addEventListener("change",e=>{const file=e.target.files[0];if(fi
 $("pimage").addEventListener("input",()=>{if(!$("pimagefile").files[0])showImagePreview($("pimage").value.trim())});
 
 function drawProducts(){
- $("productRows").innerHTML=products.map(p=>'<tr><td>'+esc(p.name)+'<br><small>'+esc(p.category||"")+'</small></td><td>'+esc(p.price)+'</td><td>'+esc(p.stock??0)+'</td><td>'+(p.active===false?"বন্ধ":"সক্রিয়")+'</td><td><div class="row"><button class="btn muted" data-edit="'+esc(p.id)+'">Edit</button><button class="btn danger" data-delete="'+esc(p.id)+'">Delete</button></div></td></tr>').join("")||'<tr><td colspan="5">এখনো পণ্য যোগ করা হয়নি।</td></tr>';
+ const query=($("productSearch")?.value||"").trim().toLocaleLowerCase();
+ const filtered=products.filter(p=>String(p.name||"").toLocaleLowerCase().includes(query)||String(p.category||"").toLocaleLowerCase().includes(query));
+ $("productCount").textContent=query?filtered.length+" / "+products.length+"টি পণ্য পাওয়া গেছে": "মোট "+products.length+"টি পণ্য";
+ $("productRows").innerHTML=filtered.map(p=>'<tr><td>'+esc(p.name)+'<br><small>'+esc(p.category||"")+'</small></td><td>'+esc(p.price)+'</td><td>'+esc(p.stock??0)+'</td><td>'+(p.active===false?"বন্ধ":"সক্রিয়")+'</td><td><div class="row"><button class="btn muted" data-edit="'+esc(p.id)+'">Edit</button><button class="btn danger" data-delete="'+esc(p.id)+'">Delete</button></div></td></tr>').join("")||'<tr><td colspan="5">'+(query?"কোনো মিল পাওয়া যায়নি।":"এখনো পণ্য যোগ করা হয়নি।")+'</td></tr>';
 }
 async function loadProducts(){products=await api.listProducts();drawProducts()}
 function drawOrders(){
@@ -92,6 +95,7 @@ $("productForm").addEventListener("submit",async e=>{
 });
 $("resetProduct").addEventListener("click",resetProduct);
 $("refreshProducts").addEventListener("click",()=>loadProducts().catch(e=>msg("productMsg",e.message)));
+$("productSearch").addEventListener("input",drawProducts);
 $("refreshOrders").addEventListener("click",()=>loadOrders().catch(e=>msg("orderMsg",e.message)));
 $("productRows").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(!p)return;$("pid").value=p.id;$("pname").value=p.name||"";$("pcat").value=p.category||"";$("pprice").value=p.price??0;$("pstock").value=p.stock??0;$("pimage").value=p.image||"";showImagePreview(p.image||"");$("pemoji").value=p.emoji||"🛍️";$("pdesc").value=p.description||"";$("pactive").value=String(p.active!==false);$("productTitle").textContent="পণ্য সম্পাদনা";window.scrollTo({top:0,behavior:"smooth"})}if(del&&confirm("এই পণ্যটি মুছবেন?")){try{await api.removeProduct(del.dataset.delete);await loadProducts()}catch(err){msg("productMsg",err.message)}}});
 $("orderRows").addEventListener("change",async e=>{const s=e.target.closest("[data-status]");if(!s)return;try{await api.setOrderStatus(s.dataset.status,s.value);msg("orderMsg","অর্ডারের অবস্থা আপডেট হয়েছে");await loadOrders()}catch(err){msg("orderMsg",err.message);await loadOrders().catch(()=>{})}});
