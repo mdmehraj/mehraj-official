@@ -15,3 +15,7 @@ jobs:
           node-version: 22
       - name: Validate JavaScript, Firebase config, and security guardrails
         run: node scripts/validate.mjs
+      - name: Install Firebase emulator test tools
+        run: npm install --no-save firebase@11.10.0 @firebase/rules-unit-testing@4 firebase-tools
+      - name: Test Firestore rules in the emulator
+        run: npx firebase-tools emulators:exec --only firestore --project demo-mehraj-official "node scripts/firestore-rules.test.mjs"
