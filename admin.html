@@ -21,7 +21,7 @@ table th{color:#52665d;background:#f7faf8;font-weight:800}td,th{padding:12px}.st
 <section id="dashboard" class="hidden">
 <div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">Dashboard</h2><small id="who"></small></div><button class="btn muted" id="logoutBtn">Logout</button></div>
 <div class="card"><div class="tabs"><button class="btn tab active" data-tab="products">পণ্য</button><button class="btn muted tab" data-tab="orders">অর্ডার</button><button class="btn muted tab" data-tab="settings">দোকানের তথ্য</button><button class="btn muted tab" data-tab="branches">শাখা ব্যবস্থাপনা</button></div></div>
-<div class="grid" id="overviewStats"><div class="card"><small>মোট পণ্য</small><h2 id="statProducts">—</h2></div><div class="card"><small>মোট অর্ডার</small><h2 id="statOrders">—</h2></div><div class="card"><small>নতুন অর্ডার</small><h2 id="statPending">—</h2></div><div class="card"><small>কম স্টক (৫ বা কম)</small><h2 id="statLowStock">—</h2></div><div class="card"><small>সম্পন্ন বিক্রয়</small><h2 id="statSales">—</h2></div></div>
+<div class="grid" id="overviewStats"><div class="card"><small>মোট পণ্য</small><h2 id="statProducts">—</h2></div><div class="card"><small>মোট অর্ডার</small><h2 id="statOrders">—</h2></div><div class="card"><small>নতুন অর্ডার</small><h2 id="statPending">—</h2></div><div class="card"><small>কম স্টক (৫ বা কম)</small><h2 id="statLowStock">—</h2></div><div class="card"><small>সম্পন্ন বিক্রয়</small><h2 id="statSales">—</h2></div><div class="card"><small>আজকের সম্পন্ন বিক্রয়</small><h2 id="statTodaySales">—</h2></div><div class="card"><small>এই মাসের সম্পন্ন বিক্রয়</small><h2 id="statMonthSales">—</h2></div><div class="card"><small>বাতিল অর্ডার</small><h2 id="statCancelled">—</h2></div></div>
 <section id="productsTab">
 <div class="card"><h3 id="productTitle">নতুন পণ্য যোগ করুন</h3><form id="productForm"><input id="pid" type="hidden"><div class="grid">
 <div class="field"><label>পণ্যের নাম</label><input id="pname" required maxlength="120"></div>
@@ -67,8 +67,16 @@ function drawOverview(){
  $("statLowStock").textContent=products.filter(p=>Number(p.stock??0)<=5).length;
  $("statOrders").textContent=orders.length;
  $("statPending").textContent=orders.filter(o=>(o.status||"pending")==="pending").length;
- const sales=orders.filter(o=>o.status==="completed").reduce((sum,o)=>sum+(Number.isSafeInteger(Number(o.total))?Number(o.total):0),0);
+ const completed=orders.filter(o=>o.status==="completed");
+ const sales=completed.reduce((sum,o)=>sum+(Number.isSafeInteger(Number(o.total))?Number(o.total):0),0);
+ const dateOf=o=>o.createdAt?.toDate?o.createdAt.toDate():o.createdAt?.seconds?new Date(o.createdAt.seconds*1000):new Date(o.createdAt);
+ const now=new Date(),todayKey=now.toLocaleDateString("en-CA"),monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ const todaySales=completed.filter(o=>{const d=dateOf(o);return !Number.isNaN(d.getTime())&&d.toLocaleDateString("en-CA")===todayKey}).reduce((sum,o)=>sum+Number(o.total||0),0);
+ const monthSales=completed.filter(o=>{const d=dateOf(o);return !Number.isNaN(d.getTime())&&d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===monthKey}).reduce((sum,o)=>sum+Number(o.total||0),0);
  $("statSales").textContent=sales.toLocaleString("en-US")+" QAR";
+ $("statTodaySales").textContent=todaySales.toLocaleString("en-US")+" QAR";
+ $("statMonthSales").textContent=monthSales.toLocaleString("en-US")+" QAR";
+ $("statCancelled").textContent=orders.filter(o=>o.status==="cancelled").length;
 }
 function csvCell(value){let text=String(value??"");if(text[0]==="="||text[0]==="+"||text[0]==="-"||text[0]==="@"||text[0]==="\\t"||text[0]==="\\r")text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
 function exportOrdersCsv(){
