@@ -70,6 +70,17 @@ function drawOverview(){
  const sales=orders.filter(o=>o.status==="completed").reduce((sum,o)=>sum+(Number.isSafeInteger(Number(o.total))?Number(o.total):0),0);
  $("statSales").textContent=sales.toLocaleString("en-US")+" QAR";
 }
+function csvCell(value){let text=String(value??"");if(/^[=+\\-@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
+function exportOrdersCsv(){
+ const q=($("orderSearch")?.value||"").trim().toLocaleLowerCase(),status=$("orderStatusFilter")?.value||"";
+ const filtered=orders.filter(o=>(!status||(o.status||"pending")===status)&&[o.id,o.customerName,o.customerPhone].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
+ const rows=[["Order ID","Customer","Phone","Address","Branch","Items","Total QAR","Status","Created At"]];
+ for(const o of filtered){const branch=branches.find(b=>b.id===o.branchId)?.name||(o.branchId==="online"?"Online":"Unknown");const items=(o.items||[]).map(x=>(x.name||x.productName||"Product")+" x "+(x.quantity||x.qty||1)).join("; ");const created=o.createdAt?.toDate?o.createdAt.toDate().toISOString():o.createdAt?.seconds?new Date(o.createdAt.seconds*1000).toISOString():String(o.createdAt||"");rows.push([o.id,o.customerName,o.customerPhone,o.customerAddress,branch,items,o.total,o.status||"pending",created]);}
+ const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="mehraj-official-orders-"+new Date().toISOString().slice(0,10)+".csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ msg("orderMsg",filtered.length+"টি অর্ডার CSV ফাইলে এক্সপোর্ট হয়েছে।");
+}
 function drawOrders(){
  const q=($("orderSearch")?.value||"").trim().toLocaleLowerCase(),status=$("orderStatusFilter")?.value||"";
  const filtered=orders.filter(o=>(!status||(o.status||"pending")===status)&&[o.id,o.customerName,o.customerPhone].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
@@ -116,6 +127,7 @@ $("resetProduct").addEventListener("click",resetProduct);
 $("refreshProducts").addEventListener("click",()=>loadProducts().catch(e=>msg("productMsg",e.message)));
 $("productSearch").addEventListener("input",drawProducts);
 $("refreshOrders").addEventListener("click",()=>loadOrders().catch(e=>msg("orderMsg",e.message)));
+$("exportOrders").addEventListener("click",exportOrdersCsv);
 $("orderSearch").addEventListener("input",drawOrders);$("orderStatusFilter").addEventListener("change",drawOrders);
 $("productRows").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(!p)return;$("pid").value=p.id;$("pname").value=p.name||"";$("pcat").value=p.category||"";$("pprice").value=p.price??0;$("pstock").value=p.stock??0;$("pimage").value=p.image||"";showImagePreview(p.image||"");$("pemoji").value=p.emoji||"🛍️";$("pdesc").value=p.description||"";$("pactive").value=String(p.active!==false);$("productTitle").textContent="পণ্য সম্পাদনা";window.scrollTo({top:0,behavior:"smooth"})}if(del&&confirm("এই পণ্যটি মুছবেন?")){try{await api.removeProduct(del.dataset.delete);await loadProducts()}catch(err){msg("productMsg",err.message)}}});
 $("orderRows").addEventListener("change",async e=>{const s=e.target.closest("[data-status]");if(!s)return;try{await api.setOrderStatus(s.dataset.status,s.value);msg("orderMsg","অর্ডারের অবস্থা আপডেট হয়েছে");await loadOrders()}catch(err){msg("orderMsg",err.message);await loadOrders().catch(()=>{})}});
