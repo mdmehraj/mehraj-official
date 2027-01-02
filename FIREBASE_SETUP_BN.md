@@ -22,6 +22,7 @@ Firebase Web config browser app-এ ব্যবহারের জন্য; �
 2. Firebase Console-এর Firestore Database > Rules-এ `firestore.rules`-এর বর্তমান সম্পূর্ণ content paste করে Publish করুন।
 3. Storage > Rules-এ `storage.rules`-এর বর্তমান সম্পূর্ণ content paste করে Publish করুন।
 4. Authentication > Users-এ Admin UID-টি মিলিয়ে নিন। UID ভুল হলে Rules Publish করবেন না।
+5. App Check ব্যবহার করতে Firebase Console > App Check-এ Web app register করে reCAPTCHA v3 site key নিন; `firebase-config.js`-এ `appCheckSiteKey` যোগ করুন এবং Console-এ enforcement চালু করুন।
 5. Rules publish না হওয়া পর্যন্ত Admin product/order/settings operation এবং image upload live-এ কাজ করবে না।
 
 Rules public visitor-কে active product ও settings/store পড়তে দেয়। Customer order create করার সময় product ID, active status, listed price এবং বর্তমান stock-এর বিরুদ্ধে item যাচাই করে। Admin-only operations-এ owner UID প্রয়োজন।
@@ -40,8 +41,8 @@ Rules public visitor-কে active product ও settings/store পড়তে দ�
 
 ## ৬. নিরাপত্তা ও production সীমাবদ্ধতা
 - Firestore rules item-এর product existence, active flag, price, available stock, quantity, এবং মোট হিসাব পরীক্ষা করে। এক অর্ডারে সর্বোচ্চ 5টি distinct item রাখা হয়েছে।
-- Firestore rules প্রতিটি order item-এর product ID, active flag, listed price, stock limit, unique product ID এবং মোট হিসাব যাচাই করে। তবে এটি stock reserve/deduct করে না; একই সময়ে একাধিক অর্ডার এলে oversell হতে পারে। Real sales/payment-এর আগে trusted Cloud Function/সার্ভার checkout-এ transaction দিয়ে stock reserve/deduct যোগ করতে হবে।
-- Public order creation-এ spam/abuse ঠেকাতে Firebase App Check, rate limiting এবং server-side validation যোগ করুন।
+- Firestore rules প্রতিটি order item-এর product ID, active flag, listed price, stock limit, unique product ID এবং মোট হিসাব যাচাই করে। Admin order-কে Confirm করলে client Firestore transaction দিয়ে stock deduct করে; Confirm করা order Cancel করলে stock restore করে। এটি trusted server-side checkout নয়; owner session বা client compromise হলে ঝুঁকি থাকে। Real payment/scale-এর আগে trusted backend দরকার।
+- Firebase App Check-এর client integration optional site-key দিয়ে প্রস্তুত; Firebase Console-এ App Check provider register করে enforcement চালু না করা পর্যন্ত এটি সক্রিয় সুরক্ষা নয়। Public order spam-এর জন্য App Check enforcement ও server-side abuse/rate control প্রয়োজন।
 - Product image Storage path owner UID-তে সীমাবদ্ধ; public image read enabled, কারণ storefront-এ ছবি দেখাতে হয়। Client ও Storage rules—দুই জায়গাতেই 5 MB-এর কম ফাইল অনুমোদিত।
 - Customer phone/address ব্যক্তিগত তথ্য। Privacy notice দেখুন; অপ্রয়োজনীয়ভাবে তথ্য সংরক্ষণ/শেয়ার করবেন না।
 - Demo sample data বাস্তব inventory বা confirmed price নয়।
