@@ -94,7 +94,9 @@ service cloud.firestore {
         && (data.image == "" || data.image.matches("https://.*"))
         && data.emoji is string && data.emoji.size() <= 8
         && data.description is string && data.description.size() <= 250
-        && data.active is bool;
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     match /products/{productId} {
@@ -120,7 +122,9 @@ service cloud.firestore {
         && data.phone is string && data.phone.size() <= 30
         && data.hours is string && data.hours.size() <= 100
         && data.description is string && data.description.size() <= 250
-        && data.active is bool;
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     match /orders/{orderId} {
