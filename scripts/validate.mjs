@@ -121,7 +121,7 @@ for (const [file, required] of [
 
 
 const branchRules = readFileSync("firestore.rules", "utf8");
-for (const fragment of ["function validBranch(data)", "match /branches/{branchId}", "allow read: if resource.data.active == true || isOwner()", '"branchId", "get(/databases/$(database)/documents/branches/$(request.resource.data.branchId)).data.active == true', "allow delete: if isOwner()"]) {
+for (const fragment of ["function validBranch(data)", "match /branches/{branchId}", "allow read: if resource.data.active == true || isOwner()", '"items", "total", "branchId", "status", "createdAt', "get(/databases/$(database)/documents/branches/$(request.resource.data.branchId)).data.active == true", "allow delete: if isOwner()"]) {
   if (!branchRules.includes(fragment)) {
     console.error("FAIL: branch security rule missing: " + fragment);
     failed = true;
