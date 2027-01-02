@@ -138,7 +138,7 @@ if (!configSource.includes("YOUR_RECAPTCHA_V3_SITE_KEY")) {
   failed = true;
 } else console.log("PASS: optional App Check config placeholder");
 const productRuleSource = readFileSync("firestore.rules", "utf8");
-for (const fragment of ["function validProduct(data)", "data.price is int", "data.stock is int", "data.active is bool"]) {
+for (const fragment of ["function validProduct(data)", "data.price is int", "data.stock is int", "data.active is bool", "data.createdAt is timestamp", "data.updatedAt is timestamp"]) {
   if (!productRuleSource.includes(fragment)) {
     console.error("FAIL: Firestore product validation missing: " + fragment);
     failed = true;
