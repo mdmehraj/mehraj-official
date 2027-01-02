@@ -90,7 +90,7 @@ function drawOrders(){
  $("orderCount").textContent="দেখানো হচ্ছে "+filtered.length+" / "+orders.length+"টি অর্ডার";
  $("orderRows").innerHTML=filtered.map(o=>{
   const current=o.status||"pending",options=[current,...(next[current]||[])];
-  return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customerName)+'<br>'+esc(o.customerPhone)+'<br>'+esc(o.customerAddress)+'</td><td>'+esc((o.items||[]).map(i=>(i.name||i.productName||"পণ্য")+" × "+(i.quantity||i.qty||1)).join(", "))+'</td><td>'+esc(o.total)+'</td><td><span class="status">'+esc(labels[current]||current)+'</span></td><td><select data-status="'+esc(o.id)+'">'+options.map(s=>'<option '+(current===s?"selected":"")+' value="'+s+'">'+(labels[s]||s)+'</option>').join("")+'</select></td></tr>';
+  return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customerName)+'<br>'+esc(o.customerPhone)+'<br>'+esc(o.customerAddress)+(o.fulfillmentMode==="pickup"?"<br>🏬 সংগ্রহ: "+esc(o.locationName||"প্রতিষ্ঠান"):"")+"</td><td>"+esc((o.items||[]).map(i=>(i.name||i.productName||"পণ্য")+" × "+(i.quantity||i.qty||1)).join(", "))+'</td><td>'+esc(o.total)+'</td><td><span class="status">'+esc(labels[current]||current)+'</span></td><td><select data-status="'+esc(o.id)+'">'+options.map(s=>'<option '+(current===s?"selected":"")+' value="'+s+'">'+(labels[s]||s)+'</option>').join("")+'</select></td></tr>';
  }).join("")||'<tr><td colspan="6">কোনো অর্ডার পাওয়া যায়নি।</td></tr>';
 }
 function resetLocation(){ $("locationForm").reset();$("locationId").value="";$("locationActive").value="true";$("locationTitle").textContent="নতুন প্রতিষ্ঠান / মার্কেট যুক্ত করুন"; }
