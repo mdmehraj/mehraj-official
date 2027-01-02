@@ -131,5 +131,28 @@ if (!storeSource.includes("browserSessionPersistence") || !storeSource.includes(
   failed = true;
 } else console.log("PASS: Admin session persistence");
 
+
+const configSource = readFileSync("firebase-config.example.js", "utf8");
+if (!configSource.includes("YOUR_RECAPTCHA_V3_SITE_KEY")) {
+  console.error("FAIL: Firebase config template must document the optional App Check site key");
+  failed = true;
+} else console.log("PASS: optional App Check config placeholder");
+const productRuleSource = readFileSync("firestore.rules", "utf8");
+for (const fragment of ["function validProduct(data)", "data.price is int", "data.stock is int", "data.active is bool"]) {
+  if (!productRuleSource.includes(fragment)) {
+    console.error("FAIL: Firestore product validation missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: Firestore product field validation");
+const appSource = readFileSync("firebase-store.js", "utf8");
+for (const fragment of ["user.uid !== OWNER_UID", "runTransaction(db", "order.stockDeducted !== true", "order.stockDeducted === true", "parsed.protocol !== \"https:\""]) {
+  if (!appSource.includes(fragment)) {
+    console.error("FAIL: application security guard missing: " + fragment);
+    failed = true;
+  }
+}
+if (!failed) console.log("PASS: owner guard, transactional stock, and HTTPS image URL checks");
+
 if (failed) process.exit(1);
 console.log("All static checks passed. Firebase Rules and live integration still need emulator/console testing.");
