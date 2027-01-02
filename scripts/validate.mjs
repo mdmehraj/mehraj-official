@@ -89,6 +89,7 @@ for (const [file, required] of [
     "function isOwner()",
     "REPLACE_WITH_OWNER_AUTH_UID",
     "function validOrderItems(items)",
+    "product.data.name == name",
     "function orderTotalMatches(data)",
     'request.resource.data.status == "pending"',
     "allow read, write: if false"
