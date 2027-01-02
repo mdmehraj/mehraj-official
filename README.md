@@ -57,6 +57,6 @@ Production চালুর আগে `SECURITY.md` এবং Firestore rules প
 2. Email/Password Auth is enabled and the owner account is created.
 3. The real owner UID is placed in Firestore rules and rules are published.
 4. Storefront and Admin are tested on HTTPS/localhost against the intended Firebase project.
-5. A trusted server/Cloud Function validates prices and stock, and abuse protection is added before accepting real payments/orders.
+5. A Firebase App Check is registered/enforced, and trusted server/Cloud Function validates prices and stock before real payments/orders.
 
 Customer pages: `privacy.html` and `terms.html`. Deployment guide: `FIREBASE_SETUP_BN.md`.
