@@ -5,7 +5,7 @@
 ## Live preview / repository
 - Repository: https://github.com/mdmehraj/mehraj-official
 - Primary branch: `main`
-- Latest Firebase configuration safety checks: [Pull Request #5](https://github.com/mdmehraj/mehraj-official/pull/5)
+- Firebase storefront and security hardening: [Pull Request #7](https://github.com/mdmehraj/mehraj-official/pull/7) (merged)
 - Main entry: `index.html`
 
 ## বর্তমান সুবিধা
@@ -27,7 +27,7 @@
 Firebase সংযোগের প্রস্তুতির ফাইল যোগ করা হয়েছে:
 - `firebase-config.example.js` — Web App config template
 - `firebase-store.js` — Firebase Authentication ও Firestore data helper functions
-- `firestore.rules` ও `storage.rules` — owner UID-ভিত্তিক access rules; deploy-এর আগে placeholder বদলাতে হবে
+- `firestore.rules` ও `storage.rules` — নির্দিষ্ট owner UID-ভিত্তিক access rules; Firebase Console-এ UID যাচাই করে rules publish করতে হবে
 - `FIREBASE_SETUP_BN.md` — বাংলা সেটআপ ও rules deploy নির্দেশিকা
 
 Firebase config, Authentication এবং owner UID যাচাই সম্পন্ন না হওয়া পর্যন্ত Firestore-এ live customer/order data রাখা হবে না। Firebase সেটআপের ধাপ `FIREBASE_SETUP_BN.md`-এ দেখুন।
@@ -49,7 +49,7 @@ Production চালুর আগে `SECURITY.md` এবং Firestore rules প
 - `index.html` loads active products and public shop settings from Firestore; checkout submits a pending order and can open WhatsApp when configured.
 - `admin.html` uses Firebase Authentication and provides product CRUD, order status management, store settings, and image upload.
 - `firebase-store.js` contains the shared Firebase Auth/Firestore client functions.
-- `firestore.rules` is a starting ruleset. Replace the owner UID placeholder and publish it in the Firebase Console before testing admin writes.
+- `firestore.rules` and `storage.rules` include the configured owner UID. Verify it against Firebase Authentication and publish both rulesets in the Firebase Console before testing admin writes.
 - Setup steps and important production limitations are documented in `FIREBASE_SETUP_BN.md`.
 
 ## Not production-ready until

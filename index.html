@@ -53,7 +53,7 @@ try {
   render(); cats();
   const status=document.createElement("div");status.className="wrap notice";status.textContent="লাইভ পণ্য ও দোকানের তথ্য Firebase থেকে লোড হয়েছে।";document.querySelector(".features").after(status);
 } catch (error) {
-  const status=document.createElement("div");status.className="wrap notice";status.textContent="ডেমো মোড: Firebase config/connection প্রস্তুত নয়। এই অবস্থায় অনলাইন অর্ডার সংরক্ষণ হবে না।";products=[];render();document.querySelector(".features").after(status);console.warn("Firebase storefront unavailable:",error);
+  const status=document.createElement("div");status.className="wrap notice";status.textContent="ডেমো মোড: Firebase সংযোগ পাওয়া যায়নি। নমুনা পণ্য দেখা যাবে, তবে অনলাইন অর্ডার জমা হবে না।";render();document.querySelector(".features").after(status);console.warn("Firebase storefront unavailable:",error);
 }
 </script>
 </body></html>
