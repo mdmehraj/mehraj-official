@@ -7,15 +7,21 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDocs, getDoc, setDoc, addDoc,
-  updateDoc, deleteDoc, query, orderBy, where, serverTimestamp
+  updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js";
+
+const OWNER_UID = "2IPQ3nrCXwa8kso4lTmSK47pduK2";
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+if (firebaseConfig.appCheckSiteKey && !firebaseConfig.appCheckSiteKey.startsWith("YOUR_")) {
+  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(firebaseConfig.appCheckSiteKey), isTokenAutoRefreshEnabled: true });
+}
 
 // Keep admin identity in Firebase Authentication; never trust a client-side password.
 export function watchAuth(callback) {
@@ -32,6 +38,7 @@ export async function adminLogout() {
 function requireAdmin() {
   const user = auth.currentUser;
   if (!user) throw new Error("প্রথমে Admin হিসেবে লগইন করুন।");
+  if (user.uid !== OWNER_UID) throw new Error("এই অ্যাকাউন্টের Admin অনুমতি নেই।");
   return user;
 }
 
@@ -125,8 +132,30 @@ export async function setOrderStatus(id, status) {
   requireAdmin();
   const allowed = ["pending", "confirmed", "processing", "shipped", "completed", "cancelled"];
   if (!allowed.includes(status)) throw new Error("অবৈধ order status");
-  await updateDoc(doc(db, "orders", String(id)), {
-    status, updatedAt: serverTimestamp()
+  const orderRef = doc(db, "orders", String(id));
+  await runTransaction(db, async transaction => {
+    const orderSnap = await transaction.get(orderRef);
+    if (!orderSnap.exists()) throw new Error("অর্ডারটি পাওয়া যায়নি।");
+    const order = orderSnap.data();
+    const previous = order.status || "pending";
+    if (previous === status) return;
+    const items = Array.isArray(order.items) ? order.items : [];
+    const deduct = status === "confirmed" && previous !== "confirmed";
+    const restore = status === "cancelled" && previous === "confirmed";
+    if (deduct || restore) {
+      const refs = items.map(item => doc(db, "products", String(item.productId)));
+      const snapshots = [];
+      for (const ref of refs) snapshots.push(await transaction.get(ref));
+      for (let i = 0; i < items.length; i++) {
+        const snap = snapshots[i], item = items[i];
+        if (!snap.exists()) throw new Error("একটি পণ্য পাওয়া যায়নি; স্টক আপডেট করা যায়নি।");
+        const product = snap.data(), quantity = Number(item.quantity), stock = Number(product.stock);
+        if (!Number.isSafeInteger(quantity) || quantity < 1 || !Number.isSafeInteger(stock) || stock < 0) throw new Error("পণ্যের স্টক তথ্য সঠিক নয়।");
+        if (deduct && stock < quantity) throw new Error("পর্যাপ্ত স্টক নেই: " + String(product.name || item.name));
+        transaction.update(refs[i], { stock: deduct ? stock - quantity : stock + quantity, updatedAt: serverTimestamp() });
+      }
+    }
+    transaction.update(orderRef, { status, updatedAt: serverTimestamp() });
   });
 }
 export async function getStoreSettings() {
@@ -135,7 +164,12 @@ export async function getStoreSettings() {
 }
 export async function saveStoreSettings(settings) {
   requireAdmin();
-  await setDoc(doc(db, "settings", "store"), {
-    ...settings, updatedAt: serverTimestamp()
-  }, { merge: true });
+  const allowed = ["name", "whatsapp", "phone", "email", "address"];
+  const payload = {};
+  for (const key of allowed) {
+    const value = String(settings[key] || "").trim();
+    if (value.length > (key === "address" ? 250 : 120)) throw new Error("দোকানের তথ্যের কোনো একটি ঘর অনেক বড়।");
+    payload[key] = value;
+  }
+  await setDoc(doc(db, "settings", "store"), { ...payload, updatedAt: serverTimestamp() }, { merge: true });
 }
