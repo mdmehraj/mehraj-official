@@ -74,9 +74,23 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
     }
 
+    function validProduct(data) {
+      return data.keys().hasOnly(["name", "category", "price", "stock", "image", "emoji", "description", "active", "createdAt", "updatedAt"])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 60
+        && data.price is int && data.price >= 0
+        && data.stock is int && data.stock >= 0
+        && data.image is string && data.image.size() <= 2048
+        && data.emoji is string && data.emoji.size() <= 8
+        && data.description is string && data.description.size() <= 250
+        && data.active is bool;
+    }
+
     match /products/{productId} {
       allow read: if resource.data.active == true || isOwner();
-      allow create, update, delete: if isOwner();
+      allow create: if isOwner() && validProduct(request.resource.data);
+      allow update: if isOwner() && validProduct(request.resource.data);
+      allow delete: if isOwner();
     }
 
     match /orders/{orderId} {
