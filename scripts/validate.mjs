@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 let failed = false;
@@ -35,13 +35,55 @@ for (const file of ["firebase-store.js"]) {
     console.log(`PASS: ${file}`);
   }
 }
+let firebaseConfig;
 try {
-  JSON.parse(readFileSync("firebase.json", "utf8"));
+  firebaseConfig = JSON.parse(readFileSync("firebase.json", "utf8"));
   console.log("PASS: firebase.json");
 } catch (error) {
   console.error(`FAIL: firebase.json: ${error.message}`);
   failed = true;
 }
+if (firebaseConfig) {
+  for (const [key, expected] of [["firestore", "firestore.rules"], ["storage", "storage.rules"]]) {
+    if (firebaseConfig[key]?.rules !== expected) {
+      console.error(`FAIL: firebase.json: ${key}.rules must point to ${expected}`);
+      failed = true;
+    } else {
+      console.log(`PASS: firebase.json ${key} rules path`);
+    }
+  }
+}
+const ignore = readFileSync(".gitignore", "utf8").split(/\r?\n/).map(line => line.trim());
+if (!ignore.includes("firebase-config.js")) {
+  console.error("FAIL: .gitignore must exclude the local firebase-config.js file");
+  failed = true;
+} else {
+  console.log("PASS: local Firebase config is gitignored");
+}
+if (existsSync("firebase-config.js")) {
+  console.error("FAIL: firebase-config.js must not be present in the repository checkout");
+  failed = true;
+} else {
+  console.log("PASS: no local firebase-config.js is tracked in the checkout");
+}
+const configTemplate = readFileSync("firebase-config.example.js", "utf8");
+for (const placeholder of ["YOUR_FIREBASE_WEB_API_KEY", "YOUR_PROJECT_ID", "YOUR_MESSAGING_SENDER_ID", "YOUR_FIREBASE_APP_ID"]) {
+  if (!configTemplate.includes(placeholder)) {
+    console.error(`FAIL: firebase-config.example.js is missing expected placeholder: ${placeholder}`);
+    failed = true;
+  }
+}
+if (!configTemplate.includes('storageBucket: "YOUR_PROJECT_ID.firebasestorage.app"')) {
+  console.error("FAIL: firebase-config.example.js storageBucket must use the Firebase Storage bucket placeholder");
+  failed = true;
+} else {
+  console.log("PASS: Firebase Storage bucket placeholder");
+}
+if (/AIza[0-9A-Za-z_-]{30,}/.test(configTemplate)) {
+  console.error("FAIL: firebase-config.example.js appears to contain a real Firebase API key instead of a placeholder");
+  failed = true;
+}
+if (!failed) console.log("PASS: Firebase config template contains placeholders only");
 for (const [file, required] of [
   ["firestore.rules", [
     "function isOwner()",
