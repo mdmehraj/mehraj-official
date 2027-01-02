@@ -141,7 +141,7 @@ export async function setOrderStatus(id, status) {
     if (previous === status) return;
     const items = Array.isArray(order.items) ? order.items : [];
     const deduct = status === "confirmed" && order.stockDeducted !== true;
-    const restore = status === "cancelled" && order.stockDeducted === true;
+    const restore = status === "cancelled" && ["confirmed", "processing"].includes(previous) && order.stockDeducted === true;
     if (deduct || restore) {
       const refs = items.map(item => doc(db, "products", String(item.productId)));
       const snapshots = [];
