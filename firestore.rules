@@ -89,13 +89,21 @@ service cloud.firestore {
     match /products/{productId} {
       allow read: if resource.data.active == true || isOwner();
       allow create: if isOwner() && validProduct(request.resource.data);
-      allow update: if isOwner() && validProduct(request.resource.data);
+      allow update: if isOwner() && validProduct(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isOwner();
     }
 
     match /orders/{orderId} {
       allow create: if validOrder();
-      allow read, update, delete: if isOwner();
+      allow read, delete: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "stockDeducted", "updatedAt"])
+        && request.resource.data.status in ["pending", "confirmed", "processing", "shipped", "completed", "cancelled"]
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.stockDeducted == resource.data.stockDeducted
+          || (resource.data.status == "pending" && request.resource.data.status == "confirmed" && request.resource.data.stockDeducted == true)
+          || (resource.data.stockDeducted == true && resource.data.status in ["confirmed", "processing"] && request.resource.data.status == "cancelled" && request.resource.data.stockDeducted == false));
     }
 
     match /settings/{settingId} {
