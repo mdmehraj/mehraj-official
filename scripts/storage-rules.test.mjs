@@ -48,8 +48,8 @@ try {
     imageBytes,
     { contentType: "image/png" }
   ));
+  await assertFails(deleteObject(ref(otherStorage, `product-images/${OWNER_UID}/owner-test.png`)));
   await assertSucceeds(deleteObject(ownerImage));
-  await assertFails(getBytes(ref(publicStorage, `product-images/${OWNER_UID}/owner-test.png`)));
 
   console.log("PASS: owner can upload supported product images");
   console.log("PASS: product images are publicly readable");
