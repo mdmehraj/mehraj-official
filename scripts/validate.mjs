@@ -121,14 +121,14 @@ for (const [file, required] of [
 
 
 const branchRules = readFileSync("firestore.rules", "utf8");
-for (const fragment of ["function validBranch(data)", "match /branches/{branchId}", "allow read: if resource.data.active == true || isOwner()", "allow delete: if isOwner()"]) {
+for (const fragment of ["function validBranch(data)", "match /branches/{branchId}", "allow read: if resource.data.active == true || isOwner()", '"branchId", "get(/databases/$(database)/documents/branches/$(request.resource.data.branchId)).data.active == true', "allow delete: if isOwner()"]) {
   if (!branchRules.includes(fragment)) {
     console.error("FAIL: branch security rule missing: " + fragment);
     failed = true;
   }
 }
 const branchStore = readFileSync("firebase-store.js", "utf8");
-for (const fragment of ["export async function listBranches()", "export async function listAdminBranches()", "export async function saveBranch(branch)", "export async function removeBranch(id)"]) {
+for (const fragment of ["export async function listBranches()", "export async function listAdminBranches()", "export async function saveBranch(branch)", "export async function removeBranch(id)", 'branchId: String(order.branchId || "online")']) {
   if (!branchStore.includes(fragment)) {
     console.error("FAIL: branch data layer missing: " + fragment);
     failed = true;
@@ -142,7 +142,7 @@ for (const fragment of ['data-tab="branches"', 'id="branchForm"', 'id="branchRow
   }
 }
 const storefrontHtml = readFileSync("index.html", "utf8");
-for (const fragment of ['id="branches"', 'id="branchCards"', "store.listBranches()"]) {
+for (const fragment of ['id="branches"', 'id="branchCards"', 'id="orderBranch"', "store.listBranches()", "createOrder({customerName:n,customerPhone:ph,customerAddress:ad,items,total:sum,branchId})"]) {
   if (!storefrontHtml.includes(fragment)) {
     console.error("FAIL: public branch directory missing: " + fragment);
     failed = true;
