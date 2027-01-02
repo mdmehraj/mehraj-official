@@ -73,6 +73,12 @@ for (const placeholder of ["YOUR_FIREBASE_WEB_API_KEY", "YOUR_PROJECT_ID", "YOUR
     failed = true;
   }
 }
+if (!/storageBucket: ["']YOUR_PROJECT_ID\\.firebasestorage\\.app["']/.test(configTemplate)) {
+  console.error("FAIL: firebase-config.example.js storageBucket must use the Firebase Storage bucket placeholder");
+  failed = true;
+} else {
+  console.log("PASS: Firebase Storage bucket placeholder");
+}
 if (/AIza[0-9A-Za-z_-]{30,}/.test(configTemplate)) {
   console.error("FAIL: firebase-config.example.js appears to contain a real Firebase API key instead of a placeholder");
   failed = true;
