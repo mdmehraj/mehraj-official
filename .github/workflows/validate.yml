@@ -45,5 +45,9 @@ jobs:
           java-version: "25"
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
+      - name: Install Firebase Rules test dependencies
+        run: npm install --no-save firebase@11.10.0 @firebase/rules-unit-testing@4
       - name: Compile Firestore and Storage rules in local emulators
         run: firebase emulators:exec --only auth,firestore,storage --project demo-mehraj-official "node scripts/validate.mjs"
+      - name: Run Firestore and Storage security rules tests
+        run: firebase emulators:exec --only firestore,storage --project demo-mehraj-official "node scripts/rules-tests.mjs"
