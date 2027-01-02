@@ -190,6 +190,41 @@ export async function setOrderStatus(id, status) {
     transaction.update(orderRef, { status, stockDeducted: deduct ? true : restore ? false : order.stockDeducted === true, updatedAt: serverTimestamp() });
   });
 }
+export async function listBranches() {
+  const snap = await getDocs(collection(db, "branches"));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }))
+    .filter(branch => branch.active === true)
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+}
+export async function listAdminBranches() {
+  requireAdmin();
+  const snap = await getDocs(collection(db, "branches"));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }))
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+}
+export async function saveBranch(branch) {
+  requireAdmin();
+  const { id, ...data } = branch;
+  const name = String(data.name || "").trim();
+  const address = String(data.address || "").trim();
+  const phone = String(data.phone || "").trim();
+  const whatsapp = String(data.whatsapp || "").trim();
+  const hours = String(data.hours || "").trim();
+  if (!name || name.length > 100) throw new Error("শাখার নাম ১–১০০ অক্ষরের মধ্যে দিন।");
+  if (!address || address.length > 250) throw new Error("শাখার ঠিকানা ১–২৫০ অক্ষরের মধ্যে দিন।");
+  if (phone.length > 30 || whatsapp.length > 30 || hours.length > 100) throw new Error("ফোন, WhatsApp বা সময়ের তথ্যের দৈর্ঘ্য সঠিক নয়।");
+  const payload = { name, address, phone, whatsapp, hours, active: data.active === true, updatedAt: serverTimestamp() };
+  if (id) {
+    await updateDoc(doc(db, "branches", String(id)), payload);
+    return id;
+  }
+  const ref = await addDoc(collection(db, "branches"), { ...payload, createdAt: serverTimestamp() });
+  return ref.id;
+}
+export async function removeBranch(id) {
+  requireAdmin();
+  await deleteDoc(doc(db, "branches", String(id)));
+}
 export async function getStoreSettings() {
   const snap = await getDoc(doc(db, "settings", "store"));
   return snap.exists() ? snap.data() : {};
