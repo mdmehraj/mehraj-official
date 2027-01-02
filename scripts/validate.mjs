@@ -92,6 +92,7 @@ for (const [file, required] of [
     "product.data.name == name",
     "function orderTotalMatches(data)",
     'request.resource.data.status == "pending"',
+    "request.resource.data.createdAt == request.time",
     "allow read, write: if false"
   ]],
   ["storage.rules", [
@@ -117,6 +118,18 @@ for (const [file, required] of [
   }
   if (!fileFailed) console.log(`PASS: ${file} security guardrails`);
 }
+
+
+const firestoreSource = readFileSync("firestore.rules", "utf8");
+if (/match \/users\/\{userId\}/.test(firestoreSource)) {
+  console.error("FAIL: firestore.rules: unused /users access must remain denied until a profile schema is defined");
+  failed = true;
+} else console.log("PASS: unused user profile collection remains denied");
+const storeSource = readFileSync("firebase-store.js", "utf8");
+if (!storeSource.includes("browserSessionPersistence") || !storeSource.includes("setPersistence(auth, browserSessionPersistence)")) {
+  console.error("FAIL: Admin authentication must use browser session persistence");
+  failed = true;
+} else console.log("PASS: Admin session persistence");
 
 if (failed) process.exit(1);
 console.log("All static checks passed. Firebase Rules and live integration still need emulator/console testing.");
