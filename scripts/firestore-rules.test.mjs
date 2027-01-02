@@ -125,6 +125,11 @@ try {
   const afterCancel = await getDoc(doc(ownerDb, "products", "active-product"));
   assert.equal(afterCancel.data().stock, 8, "owner stock restoration should persist after cancellation");
 
+  await assertSucceeds(setDoc(doc(publicDb, "orders", "pending-cancel-order"), validOrder));
+  await assertSucceeds(updateDoc(doc(ownerDb, "orders", "pending-cancel-order"), { status: "cancelled", stockDeducted: false, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(ownerDb, "orders", "pending-cancel-order"), { status: "confirmed", stockDeducted: false, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(ownerDb, "orders", "lifecycle-order"), { status: "shipped", stockDeducted: false, updatedAt: serverTimestamp() }));
+
   console.log("PASS: public users can read active products only");
   console.log("PASS: owner-only product access is enforced");
   console.log("PASS: public users can read active branches only");
@@ -135,6 +140,7 @@ try {
   console.log("PASS: order records are readable by the owner only");
   console.log("PASS: order lifecycle rejects customer edits and invalid status jumps");
   console.log("PASS: order stock flags cannot be forged by clients");
+  console.log("PASS: pending cancellation is allowed without stock deduction");
 } finally {
   await env.cleanup();
 }
