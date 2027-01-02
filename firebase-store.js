@@ -63,6 +63,37 @@ export async function listPublicProducts() {
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
 
+// Public directory of active physical pickup locations.
+export async function listPublicLocations() {
+  const snap = await getDocs(query(collection(db, "locations"), where("active", "==", true)));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }))
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+}
+export async function listLocations() {
+  requireAdmin();
+  const snap = await getDocs(query(collection(db, "locations"), orderBy("name", "asc")));
+  return snap.docs.map(item => ({ id: item.id, ...item.data() }));
+}
+export async function saveLocation(location) {
+  requireAdmin();
+  const { id, ...data } = location;
+  const name = String(data.name || "").trim();
+  const address = String(data.address || "").trim();
+  const phone = String(data.phone || "").trim();
+  const hours = String(data.hours || "").trim();
+  const description = String(data.description || "").trim();
+  if (!name || name.length > 120 || !address || address.length > 250) throw new Error("প্রতিষ্ঠানের নাম ও পূর্ণ ঠিকানা দিন।");
+  if (phone.length > 30 || hours.length > 100 || description.length > 250) throw new Error("ফোন, সময় বা বিবরণ নির্ধারিত সীমা ছাড়িয়েছে।");
+  const payload = { name, address, phone, hours, description, active: data.active === true, updatedAt: serverTimestamp() };
+  if (id) { await updateDoc(doc(db, "locations", String(id)), payload); return id; }
+  const ref = await addDoc(collection(db, "locations"), { ...payload, createdAt: serverTimestamp() });
+  return ref.id;
+}
+export async function removeLocation(id) {
+  requireAdmin();
+  await deleteDoc(doc(db, "locations", String(id)));
+}
+
 // Admin: authenticated owner can see all products, including inactive ones.
 export async function listProducts() {
   requireAdmin();
@@ -140,10 +171,16 @@ export async function createOrder(order) {
   if (!Number.isFinite(total) || total < 0 || Math.abs(total - calculatedTotal) > 0.01) {
     throw new Error("অর্ডারের মোট মূল্য পণ্যের হিসাবের সঙ্গে মিলছে না।");
   }
-  const ref = await addDoc(collection(db, "orders"), {
-    customerName, customerPhone, customerAddress, items, total,
-    status: "pending", createdAt: serverTimestamp()
-  });
+  const fulfillmentMode = order.fulfillmentMode === "pickup" ? "pickup" : "delivery";
+  const payload = { customerName, customerPhone, customerAddress, items, total, fulfillmentMode, status: "pending", createdAt: serverTimestamp() };
+  if (fulfillmentMode === "pickup") {
+    const locationId = String(order.locationId || "");
+    const locationName = String(order.locationName || "").trim();
+    if (!locationId || !locationName || locationName.length > 120) throw new Error("পণ্য সংগ্রহের প্রতিষ্ঠান নির্বাচন করুন।");
+    payload.locationId = locationId;
+    payload.locationName = locationName;
+  }
+  const ref = await addDoc(collection(db, "orders"), payload);
   return ref.id;
 }
 export async function listOrders() {
