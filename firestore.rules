@@ -55,7 +55,7 @@ service cloud.firestore {
     function validOrder() {
       return request.resource.data.keys().hasOnly([
           "customerName", "customerPhone", "customerAddress",
-          "items", "total", "status", "createdAt"
+          "items", "total", "fulfillmentMode", "locationId", "locationName", "status", "createdAt"
         ])
         && request.resource.data.customerName is string
         && request.resource.data.customerName.size() > 0
@@ -70,6 +70,16 @@ service cloud.firestore {
         && request.resource.data.total is number
         && request.resource.data.total >= 0
         && orderTotalMatches(request.resource.data)
+        && request.resource.data.fulfillmentMode in ["delivery", "pickup"]
+        && (request.resource.data.fulfillmentMode == "delivery"
+          || (request.resource.data.locationId is string
+            && request.resource.data.locationId.size() > 0
+            && request.resource.data.locationId.size() <= 100
+            && request.resource.data.locationName is string
+            && request.resource.data.locationName.size() > 0
+            && request.resource.data.locationName.size() <= 120
+            && get(/databases/$(database)/documents/locations/$(request.resource.data.locationId)).data.active == true
+            && get(/databases/$(database)/documents/locations/$(request.resource.data.locationId)).data.name == request.resource.data.locationName))
         && request.resource.data.status == "pending"
         && request.resource.data.createdAt == request.time;
     }
@@ -93,6 +103,24 @@ service cloud.firestore {
       allow update: if isOwner() && validProduct(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isOwner();
+    }
+
+    match /locations/{locationId} {
+      allow read: if resource.data.active == true || isOwner();
+      allow create: if isOwner() && validLocation(request.resource.data);
+      allow update: if isOwner() && validLocation(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner();
+    }
+
+    function validLocation(data) {
+      return data.keys().hasOnly(["name", "address", "phone", "hours", "description", "active", "createdAt", "updatedAt"])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.address is string && data.address.size() > 0 && data.address.size() <= 250
+        && data.phone is string && data.phone.size() <= 30
+        && data.hours is string && data.hours.size() <= 100
+        && data.description is string && data.description.size() <= 250
+        && data.active is bool;
     }
 
     match /orders/{orderId} {

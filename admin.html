@@ -20,7 +20,7 @@ table th{color:#52665d;background:#f7faf8;font-weight:800}td,th{padding:12px}.st
 <section id="login" class="card hidden"><h2>Admin Login</h2><div class="grid"><div class="field"><label>Admin Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div></div><button class="btn" id="loginBtn">Login</button><p id="loginMsg" class="message"></p></section>
 <section id="dashboard" class="hidden">
 <div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">Dashboard</h2><small id="who"></small></div><button class="btn muted" id="logoutBtn">Logout</button></div>
-<div class="card"><div class="tabs"><button class="btn tab active" data-tab="products">পণ্য</button><button class="btn muted tab" data-tab="orders">অর্ডার</button><button class="btn muted tab" data-tab="settings">দোকানের তথ্য</button></div></div>
+<div class="card"><div class="tabs"><button class="btn tab active" data-tab="products">পণ্য</button><button class="btn muted tab" data-tab="orders">অর্ডার</button><button class="btn muted tab" data-tab="settings">দোকানের তথ্য</button><button class="btn muted tab" data-tab="locations">প্রতিষ্ঠান / মার্কেট</button></div></div>
 <div class="grid" id="overviewStats"><div class="card"><small>মোট পণ্য</small><h2 id="statProducts">—</h2></div><div class="card"><small>মোট অর্ডার</small><h2 id="statOrders">—</h2></div><div class="card"><small>নতুন অর্ডার</small><h2 id="statPending">—</h2></div><div class="card"><small>সম্পন্ন বিক্রয়</small><h2 id="statSales">—</h2></div></div>
 <section id="productsTab">
 <div class="card"><h3 id="productTitle">নতুন পণ্য যোগ করুন</h3><form id="productForm"><input id="pid" type="hidden"><div class="grid">
@@ -36,12 +36,26 @@ table th{color:#52665d;background:#f7faf8;font-weight:800}td,th{padding:12px}.st
 <div class="card"><div class="row" style="justify-content:space-between"><h3>পণ্যের তালিকা</h3><button class="btn muted" id="refreshProducts">Refresh</button></div><div class="field"><label for="productSearch">পণ্য খুঁজুন</label><input id="productSearch" type="search" placeholder="নাম বা ক্যাটাগরি লিখুন..."></div><p id="productCount" class="muted" aria-live="polite"></p><div class="tablewrap"><table><thead><tr><th>পণ্য</th><th>দাম</th><th>স্টক</th><th>অবস্থা</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
 </section>
 <section id="ordersTab" class="hidden"><div class="card"><div class="row" style="justify-content:space-between"><h3>গ্রাহকের অর্ডার</h3><button class="btn muted" id="refreshOrders">Refresh</button></div><div class="grid"><div class="field"><label for="orderSearch">অর্ডার খুঁজুন</label><input id="orderSearch" type="search" placeholder="Order ID, নাম বা ফোন"></div><div class="field"><label for="orderStatusFilter">অবস্থা অনুযায়ী</label><select id="orderStatusFilter"><option value="">সব অর্ডার</option><option value="pending">অপেক্ষমাণ</option><option value="confirmed">নিশ্চিত</option><option value="processing">প্রস্তুত হচ্ছে</option><option value="shipped">পাঠানো হয়েছে</option><option value="completed">সম্পন্ন</option><option value="cancelled">বাতিল</option></select></div></div><p id="orderCount" class="muted" aria-live="polite"></p><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody id="orderRows"></tbody></table></div><p id="orderMsg" class="message"></p></div></section>
+<section id="locationsTab" class="hidden">
+<div class="card"><h3 id="locationTitle">নতুন প্রতিষ্ঠান / মার্কেট যুক্ত করুন</h3>
+<form id="locationForm"><input id="locationId" type="hidden">
+<div class="grid">
+<div class="field"><label>প্রতিষ্ঠান / মার্কেটের নাম</label><input id="locationName" maxlength="120" required placeholder="যেমন: MEHRAJ OFFICIAL Outlet"></div>
+<div class="field"><label>পূর্ণ ঠিকানা</label><input id="locationAddress" maxlength="250" required placeholder="এলাকা, রাস্তা, শহর"></div>
+<div class="field"><label>ফোন / WhatsApp</label><input id="locationPhone" maxlength="30"></div>
+<div class="field"><label>খোলার সময়</label><input id="locationHours" maxlength="100" placeholder="প্রতিদিন সকাল ১০টা–রাত ১০টা"></div>
+<div class="field"><label>বিবরণ</label><input id="locationDescription" maxlength="250" placeholder="পিকআপ, শোরুম, পার্টনার দোকান"></div>
+<div class="field"><label>গ্রাহকদের জন্য দৃশ্যমান?</label><select id="locationActive"><option value="true">হ্যাঁ</option><option value="false">না</option></select></div>
+</div><button class="btn" type="submit">প্রতিষ্ঠান সংরক্ষণ</button><button class="btn muted" type="button" id="resetLocation">নতুন ফর্ম</button></form><p id="locationMsg" class="message" aria-live="polite"></p></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h3>প্রতিষ্ঠান / মার্কেট তালিকা</h3><button class="btn muted" id="refreshLocations" type="button">Refresh</button></div>
+<div class="tablewrap"><table><thead><tr><th>নাম</th><th>ঠিকানা</th><th>যোগাযোগ</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody id="locationRows"></tbody></table></div></div>
+</section>
 <section id="settingsTab" class="hidden"><div class="card"><h3>দোকানের তথ্য</h3><form id="settingsForm"><div class="grid"><div class="field"><label>দোকানের নাম</label><input id="sname" maxlength="100"></div><div class="field"><label>WhatsApp নম্বর (দেশের কোডসহ)</label><input id="swa" maxlength="20"></div><div class="field"><label>ফোন</label><input id="sphone" maxlength="30"></div><div class="field"><label>ইমেইল</label><input id="semail" type="email" maxlength="120"></div><div class="field"><label>ঠিকানা</label><input id="saddress" maxlength="250"></div></div><button class="btn">তথ্য সংরক্ষণ</button></form><p id="settingsMsg" class="message"></p></div></section>
 </section></main>
 <script type="module">
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let api=null,products=[],orders=[];
+let api=null,products=[],orders=[],locations=[];
 function msg(id,text){$(id).textContent=text}
 function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
 function resetProduct(){$("productForm").reset();$("pid").value="";$("pemoji").value="🛍️";$("pactive").value="true";$("productTitle").textContent="নতুন পণ্য যোগ করুন"}
@@ -76,9 +90,14 @@ function drawOrders(){
  $("orderCount").textContent="দেখানো হচ্ছে "+filtered.length+" / "+orders.length+"টি অর্ডার";
  $("orderRows").innerHTML=filtered.map(o=>{
   const current=o.status||"pending",options=[current,...(next[current]||[])];
-  return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customerName)+'<br>'+esc(o.customerPhone)+'<br>'+esc(o.customerAddress)+'</td><td>'+esc((o.items||[]).map(i=>(i.name||i.productName||"পণ্য")+" × "+(i.quantity||i.qty||1)).join(", "))+'</td><td>'+esc(o.total)+'</td><td><span class="status">'+esc(labels[current]||current)+'</span></td><td><select data-status="'+esc(o.id)+'">'+options.map(s=>'<option '+(current===s?"selected":"")+' value="'+s+'">'+(labels[s]||s)+'</option>').join("")+'</select></td></tr>';
+  return '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customerName)+'<br>'+esc(o.customerPhone)+'<br>'+esc(o.customerAddress)+(o.fulfillmentMode==="pickup"?"<br>🏬 সংগ্রহ: "+esc(o.locationName||"প্রতিষ্ঠান"):"")+"</td><td>"+esc((o.items||[]).map(i=>(i.name||i.productName||"পণ্য")+" × "+(i.quantity||i.qty||1)).join(", "))+'</td><td>'+esc(o.total)+'</td><td><span class="status">'+esc(labels[current]||current)+'</span></td><td><select data-status="'+esc(o.id)+'">'+options.map(s=>'<option '+(current===s?"selected":"")+' value="'+s+'">'+(labels[s]||s)+'</option>').join("")+'</select></td></tr>';
  }).join("")||'<tr><td colspan="6">কোনো অর্ডার পাওয়া যায়নি।</td></tr>';
 }
+function resetLocation(){ $("locationForm").reset();$("locationId").value="";$("locationActive").value="true";$("locationTitle").textContent="নতুন প্রতিষ্ঠান / মার্কেট যুক্ত করুন"; }
+function drawLocations(){
+ $("locationRows").innerHTML=locations.map(l=>'<tr><td>'+esc(l.name)+'</td><td>'+esc(l.address)+'</td><td>'+esc(l.phone||"")+'<br>'+esc(l.hours||"")+'</td><td>'+(l.active?"সক্রিয়":"বন্ধ")+'</td><td><button class="btn muted" data-location-edit="'+esc(l.id)+'">Edit</button> <button class="btn danger" data-location-delete="'+esc(l.id)+'">Delete</button></td></tr>').join("")||'<tr><td colspan="5">কোনো প্রতিষ্ঠান যোগ করা হয়নি।</td></tr>';
+}
+async function loadLocations(){locations=await api.listLocations();drawLocations()}
 async function loadOrders(){orders=await api.listOrders();drawOrders();drawOverview()}
 $("loginBtn").addEventListener("click",async()=>{msg("loginMsg","লগইন হচ্ছে...");try{await api.adminLogin($("email").value,$("password").value);$("password").value="";}catch(e){msg("loginMsg",e.message||"লগইন ব্যর্থ হয়েছে")}});
 $("logoutBtn").addEventListener("click",()=>api.adminLogout());
@@ -111,11 +130,23 @@ $("refreshOrders").addEventListener("click",()=>loadOrders().catch(e=>msg("order
 $("orderSearch").addEventListener("input",drawOrders);$("orderStatusFilter").addEventListener("change",drawOrders);
 $("productRows").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(!p)return;$("pid").value=p.id;$("pname").value=p.name||"";$("pcat").value=p.category||"";$("pprice").value=p.price??0;$("pstock").value=p.stock??0;$("pimage").value=p.image||"";showImagePreview(p.image||"");$("pemoji").value=p.emoji||"🛍️";$("pdesc").value=p.description||"";$("pactive").value=String(p.active!==false);$("productTitle").textContent="পণ্য সম্পাদনা";window.scrollTo({top:0,behavior:"smooth"})}if(del&&confirm("এই পণ্যটি মুছবেন?")){try{await api.removeProduct(del.dataset.delete);await loadProducts()}catch(err){msg("productMsg",err.message)}}});
 $("orderRows").addEventListener("change",async e=>{const s=e.target.closest("[data-status]");if(!s)return;try{await api.setOrderStatus(s.dataset.status,s.value);msg("orderMsg","অর্ডারের অবস্থা আপডেট হয়েছে");await loadOrders()}catch(err){msg("orderMsg",err.message);await loadOrders().catch(()=>{})}});
+$("locationForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("locationForm").querySelector('button[type="submit"]');button.disabled=true;
+ try{await api.saveLocation({id:$("locationId").value||undefined,name:$("locationName").value,address:$("locationAddress").value,phone:$("locationPhone").value,hours:$("locationHours").value,description:$("locationDescription").value,active:$("locationActive").value==="true"});msg("locationMsg","প্রতিষ্ঠান সংরক্ষণ হয়েছে");resetLocation();await loadLocations()}
+ catch(err){msg("locationMsg",err.message||"সংরক্ষণ করা যায়নি")}finally{button.disabled=false}
+});
+$("resetLocation").addEventListener("click",resetLocation);
+$("refreshLocations").addEventListener("click",()=>loadLocations().catch(e=>msg("locationMsg",e.message)));
+$("locationRows").addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-location-edit]"),del=e.target.closest("[data-location-delete]");
+ if(edit){const l=locations.find(x=>x.id===edit.dataset.locationEdit);if(!l)return;$("locationId").value=l.id;$("locationName").value=l.name||"";$("locationAddress").value=l.address||"";$("locationPhone").value=l.phone||"";$("locationHours").value=l.hours||"";$("locationDescription").value=l.description||"";$("locationActive").value=String(l.active===true);$("locationTitle").textContent="প্রতিষ্ঠান সম্পাদনা";window.scrollTo({top:0,behavior:"smooth"})}
+ if(del&&confirm("এই প্রতিষ্ঠানটি মুছবেন?")){try{await api.removeLocation(del.dataset.locationDelete);await loadLocations()}catch(err){msg("locationMsg",err.message)}}
+});
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await api.saveStoreSettings({name:$("sname").value,whatsapp:$("swa").value,phone:$("sphone").value,email:$("semail").value,address:$("saddress").value});msg("settingsMsg","দোকানের তথ্য সংরক্ষণ হয়েছে")}catch(err){msg("settingsMsg",err.message)}});
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.classList.toggle("active",x===b);x.classList.toggle("muted",x!==b)});["products","orders","settings"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="orders")loadOrders().catch(e=>msg("orderMsg",e.message));if(b.dataset.tab==="settings")api.getStoreSettings().then(s=>{ $("sname").value=s.name||"";$("swa").value=s.whatsapp||"";$("sphone").value=s.phone||"";$("semail").value=s.email||"";$("saddress").value=s.address||""}).catch(e=>msg("settingsMsg",e.message))}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.classList.toggle("active",x===b);x.classList.toggle("muted",x!==b)});["products","orders","settings","locations"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="orders")loadOrders().catch(e=>msg("orderMsg",e.message));if(b.dataset.tab==="locations")loadLocations().catch(e=>msg("locationMsg",e.message));if(b.dataset.tab==="settings")api.getStoreSettings().then(s=>{ $("sname").value=s.name||"";$("swa").value=s.whatsapp||"";$("sphone").value=s.phone||"";$("semail").value=s.email||"";$("saddress").value=s.address||""}).catch(e=>msg("settingsMsg",e.message))}));
 try{
- const {watchAuth,adminLogin,adminLogout,listProducts,saveProduct,uploadProductImage,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings}=await import("./firebase-store.js");
- api={adminLogin,adminLogout,listProducts,saveProduct,uploadProductImage,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings};
+ const {watchAuth,adminLogin,adminLogout,listProducts,saveProduct,uploadProductImage,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings,listLocations,saveLocation,removeLocation}=await import("./firebase-store.js");
+ api={adminLogin,adminLogout,listProducts,saveProduct,uploadProductImage,removeProduct,listOrders,setOrderStatus,getStoreSettings,saveStoreSettings,listLocations,saveLocation,removeLocation};
  show("login");hide("config");
  watchAuth(async user=>{if(user){hide("login");show("dashboard");$("who").textContent=user.email||user.uid;try{await loadProducts()}catch(e){msg("productMsg",e.message)}}else{hide("dashboard");show("login")}});
 }catch(e){show("config");msg("configMsg","Firebase config / SDK লোড হয়নি: "+(e.message||e))}
